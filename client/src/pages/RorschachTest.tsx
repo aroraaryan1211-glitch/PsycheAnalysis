@@ -296,12 +296,13 @@ export default function RorschachTest() {
               )}
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="aspect-square bg-muted rounded-xl flex items-center justify-center border-2 border-dashed">
-                <p className="text-muted-foreground text-center px-8">
-                  <span className="text-sm font-mono break-all">{currentImage.imageUrl}</span>
-                  <br />
-                  <span className="text-sm mt-2 block">(Actual image will be displayed here)</span>
-                </p>
+              <div className="aspect-square bg-muted rounded-xl flex items-center justify-center overflow-hidden">
+                <img 
+                  src={currentImage.imageUrl.replace('@assets/', '/attached_assets/')} 
+                  alt={`${testType} image ${currentIndex + 1}`}
+                  className="max-w-full max-h-full object-contain"
+                  data-testid={`img-test-${currentIndex}`}
+                />
               </div>
 
               <div className="space-y-2">

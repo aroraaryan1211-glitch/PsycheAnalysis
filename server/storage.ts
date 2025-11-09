@@ -87,6 +87,24 @@ export class MemStorage implements IStorage {
   }
 
   private seedInitialData() {
+    // Seed Rorschach Test Images
+    const rorschachImages = [
+      "@assets/image_1762695355484.png",
+      "@assets/image_1762695421000.png",
+      "@assets/image_1762695450624.png",
+      "@assets/image_1762695464333.png",
+      "@assets/image_1762695480018.png",
+      "@assets/image_1762695496901.png",
+      "@assets/image_1762695506893.png",
+      "@assets/image_1762695517205.png",
+      "@assets/image_1762695527779.png",
+      "@assets/image_1762695541692.png",
+    ];
+    rorschachImages.forEach((imageUrl, i) => {
+      const id = randomUUID();
+      this.testImages.set(id, { id, type: "rorschach", imageUrl, question: null, orderIndex: i + 1 });
+    });
+
     // Seed Dream Questions
     const dreamQs = [
       "Describe your most recent dream in detail.",
