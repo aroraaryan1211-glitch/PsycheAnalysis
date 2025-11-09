@@ -11,9 +11,6 @@ import {
   insertMemoryCardSchema,
   insertMemoryGameResultSchema,
   insertDissonanceSubmissionSchema,
-  insertTatSubmissionSchema,
-  insertTatImageScoreSchema,
-  insertTatSummaryReportSchema,
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -62,16 +59,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(201).json(response);
     } catch (error) {
       res.status(400).json({ error: "Invalid response data" });
-    }
-  });
-
-  app.get("/api/image-responses/session/:sessionId", async (req, res) => {
-    try {
-      const { sessionId } = req.params;
-      const responses = await storage.getImageResponsesBySessionId(sessionId);
-      res.json(responses);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch image responses" });
     }
   });
 
@@ -272,126 +259,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     } catch (error) {
       res.status(500).json({ error: "Failed to update submission" });
-    }
-  });
-
-  // TAT Scoring Routes
-  app.get("/api/tat-submissions", async (req, res) => {
-    try {
-      const submissions = await storage.getTatSubmissions();
-      res.json(submissions);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch TAT submissions" });
-    }
-  });
-
-  app.get("/api/tat-submissions/:id", async (req, res) => {
-    try {
-      const { id } = req.params;
-      const submission = await storage.getTatSubmission(id);
-      if (submission) {
-        res.json(submission);
-      } else {
-        res.status(404).json({ error: "Submission not found" });
-      }
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch submission" });
-    }
-  });
-
-  app.post("/api/tat-submissions", async (req, res) => {
-    try {
-      const validatedData = insertTatSubmissionSchema.parse(req.body);
-      const submission = await storage.createTatSubmission(validatedData);
-      res.status(201).json(submission);
-    } catch (error) {
-      res.status(400).json({ error: "Invalid submission data" });
-    }
-  });
-
-  app.patch("/api/tat-submissions/:id", async (req, res) => {
-    try {
-      const { id } = req.params;
-      const updated = await storage.updateTatSubmission(id, req.body);
-      if (updated) {
-        res.json(updated);
-      } else {
-        res.status(404).json({ error: "Submission not found" });
-      }
-    } catch (error) {
-      res.status(500).json({ error: "Failed to update submission" });
-    }
-  });
-
-  app.get("/api/tat-image-scores/:submissionId", async (req, res) => {
-    try {
-      const { submissionId } = req.params;
-      const scores = await storage.getTatImageScores(submissionId);
-      res.json(scores);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch scores" });
-    }
-  });
-
-  app.post("/api/tat-image-scores", async (req, res) => {
-    try {
-      const validatedData = insertTatImageScoreSchema.parse(req.body);
-      const score = await storage.createTatImageScore(validatedData);
-      res.status(201).json(score);
-    } catch (error) {
-      res.status(400).json({ error: "Invalid score data" });
-    }
-  });
-
-  app.patch("/api/tat-image-scores/:id", async (req, res) => {
-    try {
-      const { id } = req.params;
-      const updated = await storage.updateTatImageScore(id, req.body);
-      if (updated) {
-        res.json(updated);
-      } else {
-        res.status(404).json({ error: "Score not found" });
-      }
-    } catch (error) {
-      res.status(500).json({ error: "Failed to update score" });
-    }
-  });
-
-  app.get("/api/tat-summary-reports/:submissionId", async (req, res) => {
-    try {
-      const { submissionId } = req.params;
-      const report = await storage.getTatSummaryReport(submissionId);
-      if (report) {
-        res.json(report);
-      } else {
-        res.status(404).json({ error: "Report not found" });
-      }
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch report" });
-    }
-  });
-
-  app.post("/api/tat-summary-reports", async (req, res) => {
-    try {
-      const validatedData = insertTatSummaryReportSchema.parse(req.body);
-      const report = await storage.createTatSummaryReport(validatedData);
-      res.status(201).json(report);
-    } catch (error) {
-      res.status(400).json({ error: "Invalid report data" });
-    }
-  });
-
-  app.patch("/api/tat-summary-reports/:id", async (req, res) => {
-    try {
-      const { id } = req.params;
-      const updated = await storage.updateTatSummaryReport(id, req.body);
-      if (updated) {
-        res.json(updated);
-      } else {
-        res.status(404).json({ error: "Report not found" });
-      }
-    } catch (error) {
-      res.status(500).json({ error: "Failed to update report" });
     }
   });
 

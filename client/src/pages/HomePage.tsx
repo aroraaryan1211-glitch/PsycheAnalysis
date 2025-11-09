@@ -4,7 +4,7 @@ import OmSymbol from "@/components/OmSymbol";
 import { Brain, Sparkles, BarChart3, Gamepad2, Split, Eye } from "lucide-react";
 
 export default function HomePage() {
-  const subconscious = [
+  const modules = [
     {
       title: "Rorschach Ink Blot Test",
       description: "Explore your subconscious through interpretation of abstract inkblot images.",
@@ -17,9 +17,6 @@ export default function HomePage() {
       icon: Eye,
       href: "/tat",
     },
-  ];
-
-  const otherModules = [
     {
       title: "Dream Report",
       description: "Analyze your dreams through guided questions and receive personalized insights.",
@@ -75,29 +72,10 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="space-y-12 pt-8">
-            <section className="space-y-6">
-              <div className="flex items-center justify-center gap-3">
-                <OmSymbol size="sm" className="text-primary opacity-40" />
-                <h3 className="text-2xl font-serif font-light text-center text-primary">
-                  Reveal your subconscious desires and fears
-                </h3>
-                <OmSymbol size="sm" className="text-primary opacity-40" />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-                {subconscious.map((module) => (
-                  <ModuleCard key={module.href} {...module} />
-                ))}
-              </div>
-            </section>
-
-            <section className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {otherModules.map((module) => (
-                  <ModuleCard key={module.href} {...module} />
-                ))}
-              </div>
-            </section>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-8">
+            {modules.map((module) => (
+              <ModuleCard key={module.href} {...module} />
+            ))}
           </div>
 
           <div className="mt-12 text-center">

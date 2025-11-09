@@ -34,15 +34,11 @@ export default function TATTest() {
 
   const submitMutation = useMutation({
     mutationFn: async (allResponses: Record<string, string[]>) => {
-      const sessionId = crypto.randomUUID();
-      
       const promises = Object.entries(allResponses).map(([imageId, answers]) => {
         const combinedResponse = TAT_QUESTIONS.map((q, i) => `${q}\n${answers[i] || ''}`).join('\n\n');
-        return apiRequest("POST", "/api/image-responses", { imageId, response: combinedResponse, sessionId });
+        return apiRequest("POST", "/api/image-responses", { imageId, response: combinedResponse });
       });
       await Promise.all(promises);
-      
-      await apiRequest("POST", "/api/tat-submissions", { sessionId });
     },
     onSuccess: () => {
       toast({
@@ -50,7 +46,6 @@ export default function TATTest() {
         description: "Your TAT responses have been saved for analysis.",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/image-responses"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/tat-submissions"] });
       setSubmitted(true);
     },
     onError: (error: Error) => {
