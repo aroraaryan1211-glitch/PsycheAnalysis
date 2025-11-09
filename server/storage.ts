@@ -17,6 +17,12 @@ import {
   type InsertMemoryGameResult,
   type DissonanceSubmission,
   type InsertDissonanceSubmission,
+  type TatSubmission,
+  type InsertTatSubmission,
+  type TatImageScore,
+  type InsertTatImageScore,
+  type TatSummaryReport,
+  type InsertTatSummaryReport,
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -59,6 +65,20 @@ export interface IStorage {
   getDissonanceSubmissions(): Promise<DissonanceSubmission[]>;
   createDissonanceSubmission(submission: InsertDissonanceSubmission): Promise<DissonanceSubmission>;
   updateDissonanceSubmission(id: string, updates: Partial<DissonanceSubmission>): Promise<DissonanceSubmission | undefined>;
+  
+  // TAT Scoring
+  getTatSubmissions(): Promise<TatSubmission[]>;
+  getTatSubmission(id: string): Promise<TatSubmission | undefined>;
+  createTatSubmission(submission: InsertTatSubmission): Promise<TatSubmission>;
+  updateTatSubmission(id: string, updates: Partial<TatSubmission>): Promise<TatSubmission | undefined>;
+  
+  getTatImageScores(submissionId: string): Promise<TatImageScore[]>;
+  createTatImageScore(score: InsertTatImageScore): Promise<TatImageScore>;
+  updateTatImageScore(id: string, updates: Partial<TatImageScore>): Promise<TatImageScore | undefined>;
+  
+  getTatSummaryReport(submissionId: string): Promise<TatSummaryReport | undefined>;
+  createTatSummaryReport(report: InsertTatSummaryReport): Promise<TatSummaryReport>;
+  updateTatSummaryReport(id: string, updates: Partial<TatSummaryReport>): Promise<TatSummaryReport | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -71,6 +91,9 @@ export class MemStorage implements IStorage {
   private memoryCards: Map<string, MemoryCard>;
   private memoryGameResults: Map<string, MemoryGameResult>;
   private dissonanceSubmissions: Map<string, DissonanceSubmission>;
+  private tatSubmissions: Map<string, TatSubmission>;
+  private tatImageScores: Map<string, TatImageScore>;
+  private tatSummaryReports: Map<string, TatSummaryReport>;
 
   constructor() {
     this.testImages = new Map();
@@ -82,6 +105,9 @@ export class MemStorage implements IStorage {
     this.memoryCards = new Map();
     this.memoryGameResults = new Map();
     this.dissonanceSubmissions = new Map();
+    this.tatSubmissions = new Map();
+    this.tatImageScores = new Map();
+    this.tatSummaryReports = new Map();
     
     this.seedInitialData();
   }
@@ -372,6 +398,89 @@ export class MemStorage implements IStorage {
     
     const updated = { ...submission, ...updates };
     this.dissonanceSubmissions.set(id, updated);
+    return updated;
+  }
+
+  // TAT Scoring
+  async getTatSubmissions(): Promise<TatSubmission[]> {
+    return Array.from(this.tatSubmissions.values()).sort(
+      (a, b) => b.submittedAt.getTime() - a.submittedAt.getTime()
+    );
+  }
+
+  async getTatSubmission(id: string): Promise<TatSubmission | undefined> {
+    return this.tatSubmissions.get(id);
+  }
+
+  async createTatSubmission(insertSubmission: InsertTatSubmission): Promise<TatSubmission> {
+    const id = randomUUID();
+    const submission: TatSubmission = {
+      ...insertSubmission,
+      id,
+      submittedAt: new Date(),
+      reviewed: false,
+      expertNotes: null,
+    };
+    this.tatSubmissions.set(id, submission);
+    return submission;
+  }
+
+  async updateTatSubmission(id: string, updates: Partial<TatSubmission>): Promise<TatSubmission | undefined> {
+    const submission = this.tatSubmissions.get(id);
+    if (!submission) return undefined;
+    
+    const updated = { ...submission, ...updates };
+    this.tatSubmissions.set(id, updated);
+    return updated;
+  }
+
+  async getTatImageScores(submissionId: string): Promise<TatImageScore[]> {
+    return Array.from(this.tatImageScores.values())
+      .filter(score => score.submissionId === submissionId);
+  }
+
+  async createTatImageScore(insertScore: InsertTatImageScore): Promise<TatImageScore> {
+    const id = randomUUID();
+    const score: TatImageScore = {
+      ...insertScore,
+      id,
+      scoredAt: new Date(),
+    };
+    this.tatImageScores.set(id, score);
+    return score;
+  }
+
+  async updateTatImageScore(id: string, updates: Partial<TatImageScore>): Promise<TatImageScore | undefined> {
+    const score = this.tatImageScores.get(id);
+    if (!score) return undefined;
+    
+    const updated = { ...score, ...updates };
+    this.tatImageScores.set(id, updated);
+    return updated;
+  }
+
+  async getTatSummaryReport(submissionId: string): Promise<TatSummaryReport | undefined> {
+    return Array.from(this.tatSummaryReports.values())
+      .find(report => report.submissionId === submissionId);
+  }
+
+  async createTatSummaryReport(insertReport: InsertTatSummaryReport): Promise<TatSummaryReport> {
+    const id = randomUUID();
+    const report: TatSummaryReport = {
+      ...insertReport,
+      id,
+      generatedAt: new Date(),
+    };
+    this.tatSummaryReports.set(id, report);
+    return report;
+  }
+
+  async updateTatSummaryReport(id: string, updates: Partial<TatSummaryReport>): Promise<TatSummaryReport | undefined> {
+    const report = this.tatSummaryReports.get(id);
+    if (!report) return undefined;
+    
+    const updated = { ...report, ...updates };
+    this.tatSummaryReports.set(id, updated);
     return updated;
   }
 }
