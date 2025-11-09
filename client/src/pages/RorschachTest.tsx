@@ -6,6 +6,7 @@ import ProgressIndicator from "@/components/ProgressIndicator";
 import ThemeToggle from "@/components/ThemeToggle";
 import { ChevronLeft, ChevronRight, Home } from "lucide-react";
 import { Link } from "wouter";
+import OmSymbol from "@/components/OmSymbol";
 
 export default function RorschachTest() {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -30,14 +31,17 @@ export default function RorschachTest() {
   if (!testType) {
     return (
       <div className="min-h-screen bg-background">
-        <header className="border-b">
+        <header className="border-b bg-card/50 backdrop-blur-sm">
           <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
             <Link href="/">
               <Button variant="ghost" size="icon" data-testid="button-home">
                 <Home className="w-5 h-5" />
               </Button>
             </Link>
-            <h1 className="text-xl font-serif font-semibold">Reveal Unconscious Desires</h1>
+            <div className="flex items-center gap-3">
+              <OmSymbol size="sm" className="text-secondary" />
+              <h1 className="text-xl font-serif font-semibold">Reveal Unconscious Desires</h1>
+            </div>
             <ThemeToggle />
           </div>
         </header>
@@ -101,16 +105,19 @@ export default function RorschachTest() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b">
+      <header className="border-b bg-card/50 backdrop-blur-sm">
         <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link href="/">
             <Button variant="ghost" size="icon" data-testid="button-home">
               <Home className="w-5 h-5" />
             </Button>
           </Link>
-          <h1 className="text-xl font-serif font-semibold">
-            {testType === "rorschach" ? "Rorschach Test" : "TAT Test"}
-          </h1>
+          <div className="flex items-center gap-3">
+            <OmSymbol size="sm" className="text-secondary" />
+            <h1 className="text-xl font-serif font-semibold">
+              {testType === "rorschach" ? "Rorschach Test" : "TAT Test"}
+            </h1>
+          </div>
           <ThemeToggle />
         </div>
       </header>

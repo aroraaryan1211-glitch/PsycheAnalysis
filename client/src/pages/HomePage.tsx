@@ -1,5 +1,6 @@
 import ModuleCard from "@/components/ModuleCard";
 import ThemeToggle from "@/components/ThemeToggle";
+import OmSymbol from "@/components/OmSymbol";
 import { Brain, Sparkles, BarChart3, Gamepad2, Split } from "lucide-react";
 
 export default function HomePage() {
@@ -38,11 +39,14 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b">
+      <header className="border-b bg-card/50 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-serif font-semibold">Psychological Assessment Platform</h1>
-            <p className="text-sm text-muted-foreground">Explore your mind through evidence-based assessments</p>
+          <div className="flex items-center gap-4">
+            <OmSymbol size="lg" className="text-primary" />
+            <div>
+              <h1 className="text-2xl font-serif font-semibold">Psychological Assessment Platform</h1>
+              <p className="text-sm text-muted-foreground">Explore your mind through evidence-based assessments</p>
+            </div>
           </div>
           <ThemeToggle />
         </div>
@@ -51,7 +55,11 @@ export default function HomePage() {
       <main className="max-w-7xl mx-auto px-6 py-12">
         <div className="space-y-8">
           <div className="space-y-4">
-            <h2 className="text-4xl font-serif font-light text-center">Choose Your Assessment</h2>
+            <div className="flex items-center justify-center gap-4">
+              <OmSymbol size="sm" className="text-secondary opacity-50" />
+              <h2 className="text-4xl font-serif font-light text-center">Choose Your Assessment</h2>
+              <OmSymbol size="sm" className="text-secondary opacity-50" />
+            </div>
             <p className="text-center text-muted-foreground max-w-2xl mx-auto leading-relaxed">
               Select from our suite of psychological tests designed to provide insights into your cognition, 
               personality, and behavioral patterns. Each assessment is based on established psychological research.
