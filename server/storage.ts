@@ -33,6 +33,7 @@ export interface IStorage {
   createTestImage(image: InsertTestImage): Promise<TestImage>;
   deleteTestImage(id: string): Promise<boolean>;
   createImageResponse(response: InsertImageResponse): Promise<ImageResponse>;
+  getImageResponsesBySessionId(sessionId: string): Promise<ImageResponse[]>;
   
   // Dream Questions
   getDreamQuestions(): Promise<DreamQuestion[]>;
@@ -252,6 +253,12 @@ export class MemStorage implements IStorage {
     };
     this.imageResponses.set(id, response);
     return response;
+  }
+
+  async getImageResponsesBySessionId(sessionId: string): Promise<ImageResponse[]> {
+    return Array.from(this.imageResponses.values())
+      .filter(response => response.sessionId === sessionId)
+      .sort((a, b) => a.submittedAt.getTime() - b.submittedAt.getTime());
   }
 
   // Dream Questions

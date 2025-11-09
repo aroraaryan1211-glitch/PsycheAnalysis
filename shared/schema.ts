@@ -15,6 +15,7 @@ export const imageResponses = pgTable("image_responses", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   imageId: varchar("image_id").notNull().references(() => testImages.id),
   response: text("response").notNull(),
+  sessionId: varchar("session_id"), // Links to TAT submissions
   submittedAt: timestamp("submitted_at").notNull().defaultNow(),
 });
 

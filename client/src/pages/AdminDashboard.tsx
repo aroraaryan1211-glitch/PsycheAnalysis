@@ -21,6 +21,7 @@ import type {
   MemoryCard,
   DissonanceSubmission,
 } from "@shared/schema";
+import TATEvaluationsList from "@/components/TATEvaluationsList";
 
 export default function AdminDashboard() {
   const { toast } = useToast();
@@ -341,11 +342,12 @@ export default function AdminDashboard() {
 
       <main className="max-w-7xl mx-auto px-6 py-8">
         <Tabs defaultValue="images" className="space-y-8">
-          <TabsList className="grid w-full max-w-3xl mx-auto grid-cols-4">
+          <TabsList className="grid w-full max-w-4xl mx-auto grid-cols-5">
             <TabsTrigger value="images" data-testid="tab-images">Images</TabsTrigger>
             <TabsTrigger value="questions" data-testid="tab-questions">Questions</TabsTrigger>
             <TabsTrigger value="memory" data-testid="tab-memory">Memory Cards</TabsTrigger>
             <TabsTrigger value="submissions" data-testid="tab-submissions">Submissions</TabsTrigger>
+            <TabsTrigger value="tat-evaluations" data-testid="tab-tat-evaluations">TAT Evaluations</TabsTrigger>
           </TabsList>
 
           <TabsContent value="images" className="space-y-6">
@@ -839,6 +841,10 @@ export default function AdminDashboard() {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="tat-evaluations" className="space-y-6">
+            <TATEvaluationsList />
           </TabsContent>
         </Tabs>
       </main>

@@ -65,6 +65,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/image-responses/session/:sessionId", async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const responses = await storage.getImageResponsesBySessionId(sessionId);
+      res.json(responses);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch image responses" });
+    }
+  });
+
   // Dream Report Routes
   app.get("/api/dream-questions", async (req, res) => {
     try {
