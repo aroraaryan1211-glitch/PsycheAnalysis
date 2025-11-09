@@ -16,12 +16,10 @@ import type { TestImage } from "@shared/schema";
 export default function RorschachTest() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [responses, setResponses] = useState<Record<string, string>>({});
-  const [testType, setTestType] = useState<"rorschach" | "tat" | null>(null);
   const { toast } = useToast();
 
   const { data: testImages, isLoading, error } = useQuery<TestImage[]>({
-    queryKey: [`/api/test-images/${testType}`],
-    enabled: !!testType,
+    queryKey: ["/api/test-images/rorschach"],
   });
 
   const submitMutation = useMutation({
@@ -39,7 +37,6 @@ export default function RorschachTest() {
       queryClient.invalidateQueries({ queryKey: ["/api/image-responses"] });
       setResponses({});
       setCurrentIndex(0);
-      setTestType(null);
     },
     onError: (error: Error) => {
       toast({
@@ -51,64 +48,6 @@ export default function RorschachTest() {
   });
 
   const currentData = testImages || [];
-
-  if (!testType) {
-    return (
-      <div className="min-h-screen bg-background">
-        <header className="border-b bg-card/50 backdrop-blur-sm">
-          <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
-            <Link href="/">
-              <Button variant="ghost" size="icon" data-testid="button-home">
-                <Home className="w-5 h-5" />
-              </Button>
-            </Link>
-            <div className="flex items-center gap-3">
-              <OmSymbol size="sm" className="text-secondary" />
-              <h1 className="text-xl font-serif font-semibold">Reveal Unconscious Desires</h1>
-            </div>
-            <ThemeToggle />
-          </div>
-        </header>
-
-        <main className="max-w-4xl mx-auto px-6 py-12">
-          <div className="space-y-8">
-            <div className="text-center space-y-4">
-              <h2 className="text-3xl font-serif font-light">Choose Assessment Type</h2>
-              <p className="text-muted-foreground max-w-2xl mx-auto">
-                Select which projective test you'd like to complete
-              </p>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              <Card className="hover-elevate active-elevate-2 cursor-pointer" onClick={() => setTestType("rorschach")}>
-                <CardHeader>
-                  <CardTitle className="font-serif">Rorschach Inkblot Test</CardTitle>
-                  <CardDescription>
-                    Interpret abstract inkblot patterns to reveal unconscious thoughts and feelings
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Button className="w-full" data-testid="button-start-rorschach">Begin Rorschach</Button>
-                </CardContent>
-              </Card>
-
-              <Card className="hover-elevate active-elevate-2 cursor-pointer" onClick={() => setTestType("tat")}>
-                <CardHeader>
-                  <CardTitle className="font-serif">Thematic Apperception Test</CardTitle>
-                  <CardDescription>
-                    Tell stories about ambiguous scenes to explore underlying motivations
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Button className="w-full" data-testid="button-start-tat">Begin TAT</Button>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        </main>
-      </div>
-    );
-  }
 
   const handleNext = () => {
     if (currentIndex < currentData.length - 1) {
@@ -146,9 +85,7 @@ export default function RorschachTest() {
             </Link>
             <div className="flex items-center gap-3">
               <OmSymbol size="sm" className="text-secondary" />
-              <h1 className="text-xl font-serif font-semibold">
-                {testType === "rorschach" ? "Rorschach Test" : "TAT Test"}
-              </h1>
+              <h1 className="text-xl font-serif font-semibold">Rorschach Ink Blot Test</h1>
             </div>
             <ThemeToggle />
           </div>
@@ -190,9 +127,7 @@ export default function RorschachTest() {
             </Link>
             <div className="flex items-center gap-3">
               <OmSymbol size="sm" className="text-secondary" />
-              <h1 className="text-xl font-serif font-semibold">
-                {testType === "rorschach" ? "Rorschach Test" : "TAT Test"}
-              </h1>
+              <h1 className="text-xl font-serif font-semibold">Rorschach Ink Blot Test</h1>
             </div>
             <ThemeToggle />
           </div>
@@ -207,9 +142,11 @@ export default function RorschachTest() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Button onClick={() => setTestType(null)} variant="outline">
-                Back to Test Selection
-              </Button>
+              <Link href="/">
+                <Button variant="outline" data-testid="button-back-home">
+                  Back to Home
+                </Button>
+              </Link>
             </CardContent>
           </Card>
         </main>
@@ -229,9 +166,7 @@ export default function RorschachTest() {
             </Link>
             <div className="flex items-center gap-3">
               <OmSymbol size="sm" className="text-secondary" />
-              <h1 className="text-xl font-serif font-semibold">
-                {testType === "rorschach" ? "Rorschach Test" : "TAT Test"}
-              </h1>
+              <h1 className="text-xl font-serif font-semibold">Rorschach Ink Blot Test</h1>
             </div>
             <ThemeToggle />
           </div>
@@ -246,9 +181,11 @@ export default function RorschachTest() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Button onClick={() => setTestType(null)} variant="outline">
-                Back to Test Selection
-              </Button>
+              <Link href="/">
+                <Button variant="outline" data-testid="button-back-home">
+                  Back to Home
+                </Button>
+              </Link>
             </CardContent>
           </Card>
         </main>
@@ -269,9 +206,7 @@ export default function RorschachTest() {
           </Link>
           <div className="flex items-center gap-3">
             <OmSymbol size="sm" className="text-secondary" />
-            <h1 className="text-xl font-serif font-semibold">
-              {testType === "rorschach" ? "Rorschach Test" : "TAT Test"}
-            </h1>
+            <h1 className="text-xl font-serif font-semibold">Rorschach Ink Blot Test</h1>
           </div>
           <ThemeToggle />
         </div>
@@ -283,35 +218,20 @@ export default function RorschachTest() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="font-serif">
-                {testType === "rorschach" 
-                  ? `Inkblot ${currentIndex + 1}`
-                  : `Scene ${currentIndex + 1}`
-                }
-              </CardTitle>
-              {testType === "tat" && currentImage.question && (
-                <CardDescription className="text-base">
-                  {currentImage.question}
-                </CardDescription>
-              )}
+              <CardTitle className="font-serif">Inkblot {currentIndex + 1}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="aspect-square bg-muted rounded-xl flex items-center justify-center overflow-hidden">
                 <img 
                   src={currentImage.imageUrl.replace('@assets/', '/attached_assets/')} 
-                  alt={`${testType} image ${currentIndex + 1}`}
+                  alt={`Rorschach inkblot ${currentIndex + 1}`}
                   className="max-w-full max-h-full object-contain"
                   data-testid={`img-test-${currentIndex}`}
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium">
-                  {testType === "rorschach" 
-                    ? "What do you see in this image?" 
-                    : "Your Response"
-                  }
-                </label>
+                <label className="text-sm font-medium">What do you see in this image?</label>
                 <Textarea
                   placeholder="Describe what you perceive..."
                   value={responses[currentImage.id] || ""}

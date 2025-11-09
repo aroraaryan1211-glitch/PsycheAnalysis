@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import HomePage from "@/pages/HomePage";
 import RorschachTest from "@/pages/RorschachTest";
+import TATTest from "@/pages/TATTest";
 import DreamReport from "@/pages/DreamReport";
 import YesNoTendency from "@/pages/YesNoTendency";
 import MemoryGame from "@/pages/MemoryGame";
@@ -17,6 +18,7 @@ function Router() {
     <Switch>
       <Route path="/" component={HomePage} />
       <Route path="/rorschach" component={RorschachTest} />
+      <Route path="/tat" component={TATTest} />
       <Route path="/dream-report" component={DreamReport} />
       <Route path="/yes-no-tendency" component={YesNoTendency} />
       <Route path="/memory-game" component={MemoryGame} />

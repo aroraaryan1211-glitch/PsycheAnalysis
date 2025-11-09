@@ -1,15 +1,21 @@
 import ModuleCard from "@/components/ModuleCard";
 import ThemeToggle from "@/components/ThemeToggle";
 import OmSymbol from "@/components/OmSymbol";
-import { Brain, Sparkles, BarChart3, Gamepad2, Split } from "lucide-react";
+import { Brain, Sparkles, BarChart3, Gamepad2, Split, Eye } from "lucide-react";
 
 export default function HomePage() {
   const modules = [
     {
-      title: "Reveal Unconscious Desires",
-      description: "Discover hidden aspects of your psyche through Rorschach Ink Blot and Thematic Apperception Tests.",
+      title: "Rorschach Ink Blot Test",
+      description: "Explore your subconscious through interpretation of abstract inkblot images.",
       icon: Sparkles,
       href: "/rorschach",
+    },
+    {
+      title: "Thematic Apperception Test",
+      description: "Create stories from ambiguous scenes to reveal personality patterns and motivations.",
+      icon: Eye,
+      href: "/tat",
     },
     {
       title: "Dream Report",

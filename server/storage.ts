@@ -105,6 +105,40 @@ export class MemStorage implements IStorage {
       this.testImages.set(id, { id, type: "rorschach", imageUrl, question: null, orderIndex: i + 1 });
     });
 
+    // Seed TAT (Thematic Apperception Test) Images
+    const tatImages = [
+      "@assets/image_1762696228027.png",
+      "@assets/image_1762696243799.png",
+      "@assets/image_1762696252681.png",
+      "@assets/image_1762696263855.png",
+      "@assets/image_1762696281329.png",
+      "@assets/image_1762696290936.png",
+      "@assets/image_1762696308849.png",
+      "@assets/image_1762696324649.png",
+      "blank" // Blank page option for creative writing
+    ];
+    const tatQuestions = [
+      "What is happening here? What led up to this? What are the characters thinking and feeling? How will this turn out?",
+      "What is happening here? What led up to this? What are the characters thinking and feeling? How will this turn out?",
+      "What is happening here? What led up to this? What are the characters thinking and feeling? How will this turn out?",
+      "What is happening here? What led up to this? What are the characters thinking and feeling? How will this turn out?",
+      "What is happening here? What led up to this? What are the characters thinking and feeling? How will this turn out?",
+      "What is happening here? What led up to this? What are the characters thinking and feeling? How will this turn out?",
+      "What is happening here? What led up to this? What are the characters thinking and feeling? How will this turn out?",
+      "What is happening here? What led up to this? What are the characters thinking and feeling? How will this turn out?",
+      "Create your own story. What is happening? What led up to this? What are the characters thinking and feeling? How will this turn out?"
+    ];
+    tatImages.forEach((imageUrl, i) => {
+      const id = randomUUID();
+      this.testImages.set(id, { 
+        id, 
+        type: "tat", 
+        imageUrl, 
+        question: tatQuestions[i], 
+        orderIndex: i + 1 
+      });
+    });
+
     // Seed Dream Questions
     const dreamQs = [
       "Describe your most recent dream in detail.",
