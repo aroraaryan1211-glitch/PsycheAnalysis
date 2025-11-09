@@ -80,13 +80,27 @@ export default function TATTest() {
 
   const handleResponseChange = (questionIndex: number, value: string) => {
     const currentImageId = selectedImages[currentImageIndex];
+    const currentResponses = responses[currentImageId] || ['', '', '', ''];
     setResponses({
       ...responses,
-      [currentImageId]: responses[currentImageId].map((r, i) => i === questionIndex ? value : r)
+      [currentImageId]: currentResponses.map((r, i) => i === questionIndex ? value : r)
     });
   };
 
   const handleNext = () => {
+    const currentImageId = selectedImages[currentImageIndex];
+    const currentResponses = responses[currentImageId] || ['', '', '', ''];
+    const allAnswered = currentResponses.every(r => r.trim() !== '');
+    
+    if (!allAnswered) {
+      toast({
+        title: "Incomplete responses",
+        description: "Please answer all 4 questions before proceeding to the next image.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     if (currentImageIndex < selectedImages.length - 1) {
       setCurrentImageIndex(currentImageIndex + 1);
     }
@@ -99,6 +113,20 @@ export default function TATTest() {
   };
 
   const handleSubmit = () => {
+    const allComplete = selectedImages.every(imageId => {
+      const imageResponses = responses[imageId] || [];
+      return imageResponses.length === 4 && imageResponses.every(r => r.trim() !== '');
+    });
+    
+    if (!allComplete) {
+      toast({
+        title: "Incomplete responses",
+        description: "Please answer all 4 questions for the current image before submitting.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     submitMutation.mutate(responses);
   };
 
