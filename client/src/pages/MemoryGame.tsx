@@ -1,11 +1,15 @@
 import { useState, useEffect } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import MemoryCard from "@/components/MemoryCard";
 import ThemeToggle from "@/components/ThemeToggle";
 import OmSymbol from "@/components/OmSymbol";
-import { Home, RotateCcw } from "lucide-react";
+import { Home, RotateCcw, Loader2 } from "lucide-react";
 import { Link } from "wouter";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import type { MemoryCard as MemoryCardType } from "@shared/schema";
 
 interface CardType {
   id: string;
@@ -21,10 +25,49 @@ export default function MemoryGame() {
   const [timer, setTimer] = useState(0);
   const [isActive, setIsActive] = useState(false);
   const [gameStarted, setGameStarted] = useState(false);
+  const { toast } = useToast();
 
-  // Mock card data demonstrating Skagg-Robinson hypothesis
-  const similarItems = ["CAT", "BAT", "RAT", "HAT", "MAT", "SAT"];
-  const dissimilarItems = ["TREE", "MOON", "BOAT", "STAR", "LAMP", "BOOK"];
+  // Fetch memory cards from backend
+  const { data: memoryCards, isLoading, error } = useQuery<MemoryCardType[]>({
+    queryKey: ["/api/memory-cards"],
+  });
+
+  // Mutation to submit game results
+  const submitResultsMutation = useMutation({
+    mutationFn: async (results: {
+      timeSeconds: number;
+      moves: number;
+      similarMatches: number;
+      dissimilarMatches: number;
+    }) => {
+      await apiRequest("POST", "/api/memory-game-results", results);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Results Submitted",
+        description: "Your game results have been saved successfully.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/memory-game-results"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Submission Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Show error toast if fetching cards fails
+  useEffect(() => {
+    if (error) {
+      toast({
+        title: "Error Loading Cards",
+        description: "Failed to load memory cards. Please try again later.",
+        variant: "destructive",
+      });
+    }
+  }, [error, toast]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -37,17 +80,28 @@ export default function MemoryGame() {
   }, [isActive]);
 
   const initializeGame = () => {
-    // Create pairs - mix similar and dissimilar items
-    const gamePairs: CardType[] = [
-      ...similarItems.slice(0, 3).flatMap(item => [
-        { id: `${item}-1`, content: item, category: "similar" as const },
-        { id: `${item}-2`, content: item, category: "similar" as const },
-      ]),
-      ...dissimilarItems.slice(0, 3).flatMap(item => [
-        { id: `${item}-1`, content: item, category: "dissimilar" as const },
-        { id: `${item}-2`, content: item, category: "dissimilar" as const },
-      ]),
-    ];
+    if (!memoryCards || memoryCards.length === 0) {
+      toast({
+        title: "No Cards Available",
+        description: "Unable to start the game. Please try again later.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Create pairs from fetched cards - each card becomes two game cards
+    const gamePairs: CardType[] = memoryCards.flatMap((card) => [
+      { 
+        id: `${card.id}-1`, 
+        content: card.content, 
+        category: card.category as "similar" | "dissimilar" 
+      },
+      { 
+        id: `${card.id}-2`, 
+        content: card.content, 
+        category: card.category as "similar" | "dissimilar" 
+      },
+    ]);
 
     // Shuffle cards
     const shuffled = gamePairs.sort(() => Math.random() - 0.5);
@@ -90,6 +144,22 @@ export default function MemoryGame() {
   useEffect(() => {
     if (isGameComplete) {
       setIsActive(false);
+      
+      // Submit game results
+      const similarMatches = matched.filter(id => 
+        cards.find(c => c.id === id)?.category === "similar"
+      ).length / 2;
+      
+      const dissimilarMatches = matched.filter(id => 
+        cards.find(c => c.id === id)?.category === "dissimilar"
+      ).length / 2;
+
+      submitResultsMutation.mutate({
+        timeSeconds: timer,
+        moves,
+        similarMatches,
+        dissimilarMatches,
+      });
     }
   }, [isGameComplete]);
 
@@ -141,8 +211,25 @@ export default function MemoryGame() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button onClick={initializeGame} className="w-full" size="lg" data-testid="button-start-game">
-                  Start Game
+                <Button 
+                  onClick={initializeGame} 
+                  className="w-full" 
+                  size="lg" 
+                  data-testid="button-start-game"
+                  disabled={isLoading || !!error || !memoryCards || memoryCards.length === 0}
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Loading Cards...
+                    </>
+                  ) : error ? (
+                    "Error Loading Cards"
+                  ) : !memoryCards || memoryCards.length === 0 ? (
+                    "No Cards Available"
+                  ) : (
+                    "Start Game"
+                  )}
                 </Button>
               </CardContent>
             </Card>

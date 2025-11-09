@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -8,8 +9,11 @@ import ConfidenceSlider from "@/components/ConfidenceSlider";
 import ROCCurveChart from "@/components/ROCCurveChart";
 import ThemeToggle from "@/components/ThemeToggle";
 import OmSymbol from "@/components/OmSymbol";
-import { Home } from "lucide-react";
+import { Home, Loader2 } from "lucide-react";
 import { Link } from "wouter";
+import { YesNoQuestion } from "@shared/schema";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface QuestionResponse {
   answer: "yes" | "no" | null;
@@ -17,55 +21,95 @@ interface QuestionResponse {
 }
 
 export default function YesNoTendency() {
-  const [currentQuestion, setCurrentQuestion] = useState(0);
-  const [responses, setResponses] = useState<Record<number, QuestionResponse>>({});
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [responses, setResponses] = useState<Record<string, QuestionResponse>>({});
   const [showResults, setShowResults] = useState(false);
+  const { toast } = useToast();
 
-  // Mock questions - admin will customize these
-  const questions = [
-    "Do you often agree with others to avoid conflict?",
-    "Do you find it difficult to say no to requests?",
-    "Do you prefer to maintain harmony in social situations?",
-    "Do you tend to defer to authority figures?",
-    "Do you often change your opinion based on others' reactions?",
-    "Do you avoid expressing disagreement in group settings?",
-    "Do you feel uncomfortable when someone disagrees with you?",
-    "Do you prioritize others' needs over your own?",
-  ];
+  // Fetch questions from API
+  const { data: questions, isLoading, error } = useQuery<YesNoQuestion[]>({
+    queryKey: ["/api/yesno-questions"],
+  });
 
-  const currentResponse = responses[currentQuestion] || { answer: null, confidence: 50 };
+  // Mutation to submit individual responses
+  const submitResponseMutation = useMutation({
+    mutationFn: async (data: { questionId: string; answer: string; confidence: number }) => {
+      await apiRequest("POST", "/api/yesno-responses", data);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: `Failed to submit response: ${error.message}`,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const currentQuestion = questions?.[currentQuestionIndex];
+  const currentResponse = currentQuestion
+    ? responses[currentQuestion.id] || { answer: null, confidence: 50 }
+    : { answer: null, confidence: 50 };
 
   const handleAnswerChange = (answer: "yes" | "no") => {
+    if (!currentQuestion) return;
     setResponses({
       ...responses,
-      [currentQuestion]: { ...currentResponse, answer },
+      [currentQuestion.id]: { ...currentResponse, answer },
     });
   };
 
   const handleConfidenceChange = (confidence: number) => {
+    if (!currentQuestion) return;
     setResponses({
       ...responses,
-      [currentQuestion]: { ...currentResponse, confidence },
+      [currentQuestion.id]: { ...currentResponse, confidence },
     });
   };
 
   const handleNext = () => {
-    if (currentQuestion < questions.length - 1) {
-      setCurrentQuestion(currentQuestion + 1);
+    if (!questions) return;
+    
+    if (currentQuestionIndex < questions.length - 1) {
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
     } else {
       calculateResults();
     }
   };
 
   const handlePrevious = () => {
-    if (currentQuestion > 0) {
-      setCurrentQuestion(currentQuestion - 1);
+    if (currentQuestionIndex > 0) {
+      setCurrentQuestionIndex(currentQuestionIndex - 1);
     }
   };
 
-  const calculateResults = () => {
-    console.log("Calculating ROC curve...", responses);
-    setShowResults(true);
+  const calculateResults = async () => {
+    if (!questions) return;
+
+    // Submit all responses to the backend
+    const submissionPromises = questions.map((question) => {
+      const response = responses[question.id];
+      if (response && response.answer) {
+        return submitResponseMutation.mutateAsync({
+          questionId: question.id,
+          answer: response.answer,
+          confidence: response.confidence,
+        });
+      }
+      return Promise.resolve();
+    });
+
+    try {
+      await Promise.all(submissionPromises);
+      await queryClient.invalidateQueries({ queryKey: ["/api/yesno-responses"] });
+      toast({
+        title: "Success",
+        description: "Your responses have been submitted successfully.",
+      });
+      setShowResults(true);
+    } catch (error) {
+      // Error already handled by mutation's onError
+      console.error("Error submitting responses:", error);
+    }
   };
 
   // Mock ROC data calculation
@@ -94,6 +138,79 @@ export default function YesNoTendency() {
     const maxPossible = Object.values(responses).length * 100;
     return (weightedSum / maxPossible) * 100;
   };
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <Loader2 className="w-12 h-12 animate-spin mx-auto text-primary" />
+          <p className="text-muted-foreground">Loading questions...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="min-h-screen bg-background">
+        <header className="border-b bg-card/50 backdrop-blur-sm">
+          <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
+            <Link href="/">
+              <Button variant="ghost" size="icon" data-testid="button-home">
+                <Home className="w-5 h-5" />
+              </Button>
+            </Link>
+            <ThemeToggle />
+          </div>
+        </header>
+        <main className="max-w-4xl mx-auto px-6 py-8">
+          <Card>
+            <CardHeader>
+              <CardTitle>Error Loading Questions</CardTitle>
+              <CardDescription>
+                {error instanceof Error ? error.message : "Failed to load questions. Please try again later."}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button onClick={() => window.location.reload()} data-testid="button-retry">
+                Retry
+              </Button>
+            </CardContent>
+          </Card>
+        </main>
+      </div>
+    );
+  }
+
+  // No questions available
+  if (!questions || questions.length === 0) {
+    return (
+      <div className="min-h-screen bg-background">
+        <header className="border-b bg-card/50 backdrop-blur-sm">
+          <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
+            <Link href="/">
+              <Button variant="ghost" size="icon" data-testid="button-home">
+                <Home className="w-5 h-5" />
+              </Button>
+            </Link>
+            <ThemeToggle />
+          </div>
+        </header>
+        <main className="max-w-4xl mx-auto px-6 py-8">
+          <Card>
+            <CardHeader>
+              <CardTitle>No Questions Available</CardTitle>
+              <CardDescription>
+                There are no questions available for this test. Please contact the administrator.
+              </CardDescription>
+            </CardHeader>
+          </Card>
+        </main>
+      </div>
+    );
+  }
 
   if (showResults) {
     const yesTendency = calculateYesTendency();
@@ -168,7 +285,15 @@ export default function YesNoTendency() {
             <ROCCurveChart data={rocData} auc={auc} />
 
             <div className="flex justify-center">
-              <Button onClick={() => setShowResults(false)} variant="outline" data-testid="button-retake">
+              <Button 
+                onClick={() => {
+                  setShowResults(false);
+                  setCurrentQuestionIndex(0);
+                  setResponses({});
+                }} 
+                variant="outline" 
+                data-testid="button-retake"
+              >
                 Retake Test
               </Button>
             </div>
@@ -204,19 +329,20 @@ export default function YesNoTendency() {
             </p>
           </div>
 
-          <ProgressIndicator current={currentQuestion + 1} total={questions.length} />
+          <ProgressIndicator current={currentQuestionIndex + 1} total={questions.length} />
 
           <Card>
             <CardHeader>
-              <CardTitle className="font-serif text-xl">Question {currentQuestion + 1}</CardTitle>
+              <CardTitle className="font-serif text-xl">Question {currentQuestionIndex + 1}</CardTitle>
               <CardDescription className="text-base leading-relaxed pt-2">
-                {questions[currentQuestion]}
+                {currentQuestion?.question}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-8">
               <RadioGroup
                 value={currentResponse.answer || ""}
                 onValueChange={(value) => handleAnswerChange(value as "yes" | "no")}
+                disabled={submitResponseMutation.isPending}
               >
                 <div className="flex items-center space-x-3 p-4 rounded-lg border hover-elevate">
                   <RadioGroupItem value="yes" id="yes" data-testid="radio-yes" />
@@ -242,7 +368,7 @@ export default function YesNoTendency() {
             <Button
               variant="outline"
               onClick={handlePrevious}
-              disabled={currentQuestion === 0}
+              disabled={currentQuestionIndex === 0 || submitResponseMutation.isPending}
               data-testid="button-previous"
             >
               Previous
@@ -250,10 +376,17 @@ export default function YesNoTendency() {
 
             <Button
               onClick={handleNext}
-              disabled={!currentResponse.answer}
+              disabled={!currentResponse.answer || submitResponseMutation.isPending}
               data-testid="button-next"
             >
-              {currentQuestion === questions.length - 1 ? "View Results" : "Next Question"}
+              {submitResponseMutation.isPending ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Submitting...
+                </>
+              ) : (
+                currentQuestionIndex === questions.length - 1 ? "View Results" : "Next Question"
+              )}
             </Button>
           </div>
         </div>

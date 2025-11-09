@@ -1,48 +1,50 @@
 import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import ProgressIndicator from "@/components/ProgressIndicator";
 import ThemeToggle from "@/components/ThemeToggle";
 import OmSymbol from "@/components/OmSymbol";
-import { Home } from "lucide-react";
+import { Home, CheckCircle } from "lucide-react";
 import { Link } from "wouter";
+import { useToast } from "@/hooks/use-toast";
+import type { DreamQuestion } from "@shared/schema";
 
 export default function DreamReport() {
   const [currentQuestion, setCurrentQuestion] = useState(0);
-  const [responses, setResponses] = useState<Record<number, string>>({});
+  const [responses, setResponses] = useState<Record<string, string>>({});
+  const [submitted, setSubmitted] = useState(false);
+  const { toast } = useToast();
 
-  // Mock questions - admin will customize these
-  const questions = [
-    {
-      id: 1,
-      question: "Describe your most recent dream in as much detail as you can remember.",
-      placeholder: "Include setting, characters, emotions, and events...",
+  const { data: questions, isLoading } = useQuery<DreamQuestion[]>({
+    queryKey: ["/api/dream-questions"],
+  });
+
+  const submitMutation = useMutation({
+    mutationFn: async (data: { responses: string }) => {
+      return await apiRequest("POST", "/api/dream-submissions", data);
     },
-    {
-      id: 2,
-      question: "What emotions did you experience during the dream?",
-      placeholder: "Fear, joy, confusion, excitement...",
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/dream-submissions"] });
+      setSubmitted(true);
+      toast({
+        title: "Dream Report Submitted",
+        description: "Your responses have been submitted for analysis.",
+      });
     },
-    {
-      id: 3,
-      question: "Are there any recurring themes or symbols in your dreams?",
-      placeholder: "Describe patterns you've noticed...",
+    onError: () => {
+      toast({
+        title: "Submission Failed",
+        description: "There was an error submitting your dream report.",
+        variant: "destructive",
+      });
     },
-    {
-      id: 4,
-      question: "What was happening in your life when you had this dream?",
-      placeholder: "Recent events, stressors, or changes...",
-    },
-    {
-      id: 5,
-      question: "How did you feel when you woke up from the dream?",
-      placeholder: "Describe your immediate emotional state...",
-    },
-  ];
+  });
 
   const handleNext = () => {
-    if (currentQuestion < questions.length - 1) {
+    if (questions && currentQuestion < questions.length - 1) {
       setCurrentQuestion(currentQuestion + 1);
     }
   };
@@ -54,9 +56,72 @@ export default function DreamReport() {
   };
 
   const handleSubmit = () => {
-    console.log("Dream report responses:", responses);
-    alert("Dream report submitted! Your responses will be analyzed and results will be provided.");
+    if (!questions) return;
+    
+    const responsesJson = JSON.stringify(responses);
+    submitMutation.mutate({ responses: responsesJson });
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <p className="text-muted-foreground">Loading questions...</p>
+      </div>
+    );
+  }
+
+  if (!questions || questions.length === 0) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <p className="text-muted-foreground">No questions available</p>
+      </div>
+    );
+  }
+
+  if (submitted) {
+    return (
+      <div className="min-h-screen bg-background">
+        <header className="border-b bg-card/50 backdrop-blur-sm">
+          <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
+            <Link href="/">
+              <Button variant="ghost" size="icon" data-testid="button-home">
+                <Home className="w-5 h-5" />
+              </Button>
+            </Link>
+            <div className="flex items-center gap-3">
+              <OmSymbol size="sm" className="text-secondary" />
+              <h1 className="text-xl font-serif font-semibold">Dream Report</h1>
+            </div>
+            <ThemeToggle />
+          </div>
+        </header>
+
+        <main className="max-w-4xl mx-auto px-6 py-12">
+          <Card className="max-w-2xl mx-auto">
+            <CardHeader className="text-center">
+              <div className="flex justify-center mb-4">
+                <CheckCircle className="w-16 h-16 text-primary" />
+              </div>
+              <CardTitle className="font-serif text-2xl">Dream Report Submitted</CardTitle>
+              <CardDescription className="text-base">
+                Your dream analysis has been submitted for expert review
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-muted-foreground text-center">
+                An expert will analyze your dream responses and provide personalized insights.
+              </p>
+              <Button onClick={() => window.location.href = "/"} className="w-full" data-testid="button-return-home">
+                Return to Home
+              </Button>
+            </CardContent>
+          </Card>
+        </main>
+      </div>
+    );
+  }
+
+  const currentQ = questions[currentQuestion];
 
   return (
     <div className="min-h-screen bg-background">
@@ -90,14 +155,14 @@ export default function DreamReport() {
             <CardHeader>
               <CardTitle className="font-serif">Question {currentQuestion + 1}</CardTitle>
               <CardDescription className="text-base leading-relaxed">
-                {questions[currentQuestion].question}
+                {currentQ.question}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <Textarea
-                placeholder={questions[currentQuestion].placeholder}
-                value={responses[currentQuestion] || ""}
-                onChange={(e) => setResponses({ ...responses, [currentQuestion]: e.target.value })}
+                placeholder="Share your thoughts..."
+                value={responses[currentQ.id] || ""}
+                onChange={(e) => setResponses({ ...responses, [currentQ.id]: e.target.value })}
                 className="min-h-40 resize-y"
                 data-testid={`input-question-${currentQuestion}`}
               />
@@ -115,8 +180,12 @@ export default function DreamReport() {
             </Button>
 
             {currentQuestion === questions.length - 1 ? (
-              <Button onClick={handleSubmit} data-testid="button-submit">
-                Submit for Analysis
+              <Button 
+                onClick={handleSubmit} 
+                disabled={submitMutation.isPending}
+                data-testid="button-submit"
+              >
+                {submitMutation.isPending ? "Submitting..." : "Submit for Analysis"}
               </Button>
             ) : (
               <Button onClick={handleNext} data-testid="button-next">

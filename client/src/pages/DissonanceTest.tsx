@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,16 +8,45 @@ import ThemeToggle from "@/components/ThemeToggle";
 import OmSymbol from "@/components/OmSymbol";
 import { Home, CheckCircle } from "lucide-react";
 import { Link } from "wouter";
+import { useToast } from "@/hooks/use-toast";
 
 export default function DissonanceTest() {
   const [cognition1, setCognition1] = useState("");
   const [cognition2, setCognition2] = useState("");
   const [submitted, setSubmitted] = useState(false);
-  const [submissionId] = useState(() => Math.random().toString(36).substring(7).toUpperCase());
+  const { toast } = useToast();
+
+  const submitMutation = useMutation({
+    mutationFn: async (data: { cognition1: string; cognition2: string }) => {
+      return await apiRequest("POST", "/api/dissonance-submissions", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/dissonance-submissions"] });
+      setSubmitted(true);
+      toast({
+        title: "Submission Received",
+        description: "Your cognitive dissonance assessment has been submitted for expert review.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Submission Failed",
+        description: "There was an error submitting your assessment.",
+        variant: "destructive",
+      });
+    },
+  });
 
   const handleSubmit = () => {
-    console.log("Dissonance test submission:", { cognition1, cognition2 });
-    setSubmitted(true);
+    if (!cognition1.trim() || !cognition2.trim()) {
+      toast({
+        title: "Incomplete Form",
+        description: "Please fill in both cognitions before submitting.",
+        variant: "destructive",
+      });
+      return;
+    }
+    submitMutation.mutate({ cognition1, cognition2 });
   };
 
   const handleReset = () => {
@@ -54,13 +85,6 @@ export default function DissonanceTest() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="p-4 rounded-lg border bg-muted/50">
-                <p className="text-sm text-muted-foreground mb-1">Submission ID</p>
-                <p className="font-mono text-lg font-semibold" data-testid="text-submission-id">
-                  {submissionId}
-                </p>
-              </div>
-
               <div className="space-y-4">
                 <div className="p-4 rounded-lg border">
                   <p className="text-sm font-medium text-muted-foreground mb-2">Cognition 1</p>
@@ -131,8 +155,8 @@ export default function DissonanceTest() {
                   placeholder="Example: I believe that environmental conservation is crucial for our planet's future..."
                   value={cognition1}
                   onChange={(e) => setCognition1(e.target.value)}
-                  className="min-h-40 resize-y"
-                  data-testid="input-cognition-1"
+                  className="min-h-32"
+                  data-testid="input-cognition1"
                 />
               </CardContent>
             </Card>
@@ -141,48 +165,49 @@ export default function DissonanceTest() {
               <CardHeader>
                 <CardTitle className="font-serif">Cognition 2</CardTitle>
                 <CardDescription>
-                  Describe another belief, value, or attitude that might conflict
+                  Describe another belief, value, or attitude (potentially conflicting)
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <Textarea
-                  placeholder="Example: I frequently use single-use plastics and drive a gas-powered vehicle daily..."
+                  placeholder="Example: I frequently purchase products with excessive packaging because they're more convenient..."
                   value={cognition2}
                   onChange={(e) => setCognition2(e.target.value)}
-                  className="min-h-40 resize-y"
-                  data-testid="input-cognition-2"
+                  className="min-h-32"
+                  data-testid="input-cognition2"
                 />
               </CardContent>
             </Card>
           </div>
 
-          <Card className="max-w-3xl mx-auto">
+          <Card className="bg-muted/30">
             <CardHeader>
-              <CardTitle className="font-serif">Understanding Cognitive Dissonance</CardTitle>
+              <CardTitle className="font-serif text-lg">Understanding Cognitive Dissonance</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4 text-sm text-muted-foreground">
+            <CardContent className="space-y-2 text-sm text-muted-foreground">
               <p>
-                When you hold conflicting cognitions, your mind experiences psychological discomfort. 
-                This discomfort often motivates us to:
+                <strong>What is it?</strong> The mental discomfort experienced when holding conflicting beliefs, 
+                values, or attitudes simultaneously.
               </p>
-              <ul className="list-disc list-inside space-y-2 pl-4">
-                <li>Change one of the beliefs to reduce conflict</li>
-                <li>Add new cognitions to justify the discrepancy</li>
-                <li>Reduce the importance of one cognition</li>
-                <li>Avoid information that increases dissonance</li>
-              </ul>
+              <p>
+                <strong>Why it matters:</strong> Identifying dissonance can help you understand internal conflicts 
+                and make more aligned decisions.
+              </p>
+              <p>
+                <strong>Expert analysis:</strong> Our experts will examine the relationship between your cognitions 
+                and provide insights on any psychological tension.
+              </p>
             </CardContent>
           </Card>
 
           <div className="flex justify-center">
-            <Button
-              onClick={handleSubmit}
-              disabled={!cognition1.trim() || !cognition2.trim()}
-              size="lg"
-              className="min-w-64"
+            <Button 
+              onClick={handleSubmit} 
+              size="lg" 
+              disabled={submitMutation.isPending}
               data-testid="button-submit"
             >
-              Submit for Expert Analysis
+              {submitMutation.isPending ? "Submitting..." : "Submit for Expert Analysis"}
             </Button>
           </div>
         </div>
