@@ -150,7 +150,13 @@ export class MemStorage implements IStorage {
 
   async createTestImage(insertImage: InsertTestImage): Promise<TestImage> {
     const id = randomUUID();
-    const image: TestImage = { ...insertImage, id };
+    const image: TestImage = {
+      id,
+      type: insertImage.type,
+      imageUrl: insertImage.imageUrl,
+      question: insertImage.question ?? null,
+      orderIndex: insertImage.orderIndex ?? 0,
+    };
     this.testImages.set(id, image);
     return image;
   }
@@ -177,7 +183,11 @@ export class MemStorage implements IStorage {
 
   async createDreamQuestion(insertQuestion: InsertDreamQuestion): Promise<DreamQuestion> {
     const id = randomUUID();
-    const question: DreamQuestion = { ...insertQuestion, id };
+    const question: DreamQuestion = {
+      id,
+      question: insertQuestion.question,
+      orderIndex: insertQuestion.orderIndex ?? 0,
+    };
     this.dreamQuestions.set(id, question);
     return question;
   }
@@ -222,7 +232,11 @@ export class MemStorage implements IStorage {
 
   async createYesNoQuestion(insertQuestion: InsertYesNoQuestion): Promise<YesNoQuestion> {
     const id = randomUUID();
-    const question: YesNoQuestion = { ...insertQuestion, id };
+    const question: YesNoQuestion = {
+      id,
+      question: insertQuestion.question,
+      orderIndex: insertQuestion.orderIndex ?? 0,
+    };
     this.yesNoQuestions.set(id, question);
     return question;
   }
@@ -254,7 +268,12 @@ export class MemStorage implements IStorage {
 
   async createMemoryCard(insertCard: InsertMemoryCard): Promise<MemoryCard> {
     const id = randomUUID();
-    const card: MemoryCard = { ...insertCard, id };
+    const card: MemoryCard = {
+      id,
+      content: insertCard.content,
+      category: insertCard.category,
+      orderIndex: insertCard.orderIndex ?? 0,
+    };
     this.memoryCards.set(id, card);
     return card;
   }
