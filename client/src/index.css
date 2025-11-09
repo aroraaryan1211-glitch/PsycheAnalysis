@@ -43,8 +43,8 @@
   --chart-3: 35 60% 65%;
   --chart-4: 280 50% 60%;
   --chart-5: 180 45% 55%;
-  --font-sans: Inter, system-ui, -apple-system, sans-serif;
-  --font-serif: "Crimson Pro", Georgia, serif;
+  --font-sans: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-serif: "Hind", "Poppins", sans-serif;
   --font-mono: ui-monospace, monospace;
   --radius: .5rem;
   --shadow-2xs: 0px 2px 0px 0px hsl(210 5% 50% / 0.00);
