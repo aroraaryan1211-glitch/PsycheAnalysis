@@ -35,12 +35,12 @@ export default function AdminDashboard() {
 
   // Queries for Rorschach images
   const { data: rorschachImages = [], isLoading: loadingRorschach } = useQuery<TestImage[]>({
-    queryKey: ["/api/test-images", "rorschach"],
+    queryKey: ["/api/test-images/rorschach"],
   });
 
   // Queries for TAT images
   const { data: tatImages = [], isLoading: loadingTat } = useQuery<TestImage[]>({
-    queryKey: ["/api/test-images", "tat"],
+    queryKey: ["/api/test-images/tat"],
   });
 
   // Queries for Dream questions
@@ -74,7 +74,7 @@ export default function AdminDashboard() {
       return await apiRequest("POST", "/api/test-images", data);
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/test-images", variables.type] });
+      queryClient.invalidateQueries({ queryKey: [`/api/test-images/${variables.type}`] });
       toast({
         title: "Success",
         description: "Image added successfully",
@@ -96,7 +96,7 @@ export default function AdminDashboard() {
       return await apiRequest("DELETE", `/api/test-images/${id}`);
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/test-images", variables.type] });
+      queryClient.invalidateQueries({ queryKey: [`/api/test-images/${variables.type}`] });
       toast({
         title: "Success",
         description: "Image deleted successfully",

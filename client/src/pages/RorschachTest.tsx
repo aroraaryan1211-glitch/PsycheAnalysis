@@ -20,7 +20,7 @@ export default function RorschachTest() {
   const { toast } = useToast();
 
   const { data: testImages, isLoading, error } = useQuery<TestImage[]>({
-    queryKey: ["/api/test-images", testType],
+    queryKey: [`/api/test-images/${testType}`],
     enabled: !!testType,
   });
 
