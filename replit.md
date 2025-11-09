@@ -13,19 +13,39 @@ A comprehensive psychological assessment platform featuring five interactive tes
 
 ## Test Modules
 
-### 1. Rorschach Ink Blot Test & TAT
+### 1. Rorschach Ink Blot Test
 - **Route**: `/rorschach`
 - **Features**:
-  - Selection between Rorschach and TAT test types
-  - Sequential image display with response textarea
-  - Progress indicator
-  - User-provided images displayed via admin-uploaded URLs
-  - Submit responses for expert analysis
+  - Sequential display of 10 actual Rorschach inkblot images
+  - Response textarea for each image
+  - Progress indicator showing current image number
+  - Navigation between images
+  - Submit all responses for expert analysis
 - **API Endpoints**:
-  - `GET /api/test-images/:type` - Fetch test images (type: rorschach or tat)
+  - `GET /api/test-images/rorschach` - Fetch 10 Rorschach inkblot images
   - `POST /api/image-responses` - Submit image response (body: { imageId, response })
 
-### 2. Dream Report
+### 2. Thematic Apperception Test (TAT)
+- **Route**: `/tat`
+- **Features**:
+  - Selection phase: Choose 3 out of 9 available images (8 TAT images + 1 blank page option)
+  - Question phase: Answer 4 specific questions for each selected image:
+    1. "What is happening here?"
+    2. "What led up to this?"
+    3. "What are the characters thinking and feeling?"
+    4. "How will this turn out?"
+  - Validation: Must complete all 4 questions before advancing or submitting
+  - Progress indicators for both image count and question flow
+  - Submit all responses for expert analysis
+- **API Endpoints**:
+  - `GET /api/test-images/tat` - Fetch 9 TAT image options
+  - `POST /api/image-responses` - Submit TAT responses (body: { imageId, response })
+- **Implementation Notes**:
+  - Responses stored as formatted text combining questions and answers
+  - User cannot proceed without answering all questions
+  - Toast notifications provide validation feedback
+
+### 3. Dream Report
 - **Route**: `/dream-report`
 - **Features**:
   - Multi-question dream analysis questionnaire
@@ -37,7 +57,7 @@ A comprehensive psychological assessment platform featuring five interactive tes
   - `GET /api/dream-questions` - Fetch all dream questions
   - `POST /api/dream-submissions` - Submit dream report (body: { responses })
 
-### 3. Yes/No Saying Tendency Test
+### 4. Yes/No Saying Tendency Test
 - **Route**: `/yesno-tendency`
 - **Features**:
   - Yes/No questions with confidence slider (0-100%)
@@ -48,7 +68,7 @@ A comprehensive psychological assessment platform featuring five interactive tes
   - `GET /api/yesno-questions` - Fetch all yes/no questions
   - `POST /api/yesno-responses` - Submit response (body: { questionId, answer, confidence })
 
-### 4. Memory Game (Skagg-Robinson Hypothesis)
+### 5. Memory Game (Skagg-Robinson Hypothesis)
 - **Route**: `/memory-game`
 - **Features**:
   - Card matching game testing interference effects
@@ -60,7 +80,7 @@ A comprehensive psychological assessment platform featuring five interactive tes
   - `GET /api/memory-cards` - Fetch all memory cards
   - `POST /api/memory-game-results` - Submit results (body: { timeSeconds, moves, similarMatches, dissimilarMatches })
 
-### 5. Cognitive Dissonance Test
+### 6. Cognitive Dissonance Test
 - **Route**: `/dissonance`
 - **Features**:
   - Two-cognition input for conflict analysis
@@ -116,8 +136,9 @@ A comprehensive psychological assessment platform featuring five interactive tes
 
 ### Frontend
 - `client/src/App.tsx` - Main app component with routing
-- `client/src/pages/Home.tsx` - Landing page with test module cards
-- `client/src/pages/RorschachTest.tsx` - Rorschach/TAT test interface
+- `client/src/pages/HomePage.tsx` - Landing page with test module cards
+- `client/src/pages/RorschachTest.tsx` - Rorschach inkblot test interface
+- `client/src/pages/TATTest.tsx` - Thematic Apperception Test with image selection and question flow
 - `client/src/pages/DreamReport.tsx` - Dream analysis questionnaire
 - `client/src/pages/YesNoTendency.tsx` - Yes/No tendency test with ROC curve
 - `client/src/pages/MemoryGame.tsx` - Memory card game
@@ -165,6 +186,9 @@ A comprehensive psychological assessment platform featuring five interactive tes
 - Memory game creates card pairs from admin-defined content
 
 ## Recent Updates
+- Separated Rorschach and TAT into distinct test modules with dedicated routes (/rorschach and /tat)
+- Implemented TAT-specific flow: 3-image selection from 9 options, 4 questions per selected image
+- Added comprehensive validation to TAT test (blocks navigation and submission without complete answers)
 - Connected all frontend test pages to backend APIs
 - Implemented full admin dashboard with content management
 - Fixed test-images queryKey format for proper API routing
