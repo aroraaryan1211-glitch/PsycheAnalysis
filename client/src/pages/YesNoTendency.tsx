@@ -112,21 +112,61 @@ export default function YesNoTendency() {
     }
   };
 
-  // Mock ROC data calculation
+  // ROC curve calculation comparing user responses to ideal answers
   const generateROCData = () => {
-    const yesResponses = Object.values(responses).filter(r => r.answer === "yes");
-    const totalResponses = Object.values(responses).length;
+    if (!questions || questions.length === 0) return [];
     
     // Generate ROC curve points based on confidence thresholds
     const data = [];
+    
     for (let threshold = 0; threshold <= 100; threshold += 5) {
-      const tp = yesResponses.filter(r => r.confidence >= threshold).length;
-      const fp = totalResponses - yesResponses.length;
-      const tpr = yesResponses.length > 0 ? tp / yesResponses.length : 0;
-      const fpr = fp > 0 ? (totalResponses - yesResponses.length - fp) / fp : 0;
+      let truePositives = 0;
+      let falsePositives = 0;
+      let trueNegatives = 0;
+      let falseNegatives = 0;
       
-      data.push({ fpr: Math.max(0, Math.min(1, fpr)), tpr: Math.max(0, Math.min(1, tpr)), threshold });
+      questions.forEach((question) => {
+        const response = responses[question.id];
+        const idealIsYes = question.idealAnswer;
+        
+        // If no response, treat as "no" with 0 confidence
+        const userSaidYes = response?.answer === "yes";
+        const confidence = response?.confidence ?? 0;
+        
+        // At this threshold, we predict "yes" if user said yes AND confidence >= threshold
+        const predictYes = userSaidYes && confidence >= threshold;
+        
+        if (idealIsYes) {
+          // Ideal answer is "yes"
+          if (predictYes) {
+            truePositives++; // Correctly predicted "yes"
+          } else {
+            falseNegatives++; // Missed a "yes" (said no or low confidence)
+          }
+        } else {
+          // Ideal answer is "no"
+          if (predictYes) {
+            falsePositives++; // Incorrectly predicted "yes"
+          } else {
+            trueNegatives++; // Correctly predicted "no"
+          }
+        }
+      });
+      
+      // Calculate rates
+      const totalPositives = truePositives + falseNegatives; // Total ideal "yes"
+      const totalNegatives = falsePositives + trueNegatives; // Total ideal "no"
+      
+      const tpr = totalPositives > 0 ? truePositives / totalPositives : 0;
+      const fpr = totalNegatives > 0 ? falsePositives / totalNegatives : 0;
+      
+      data.push({ 
+        fpr: Math.max(0, Math.min(1, fpr)), 
+        tpr: Math.max(0, Math.min(1, tpr)), 
+        threshold 
+      });
     }
+    
     return data.sort((a, b) => a.fpr - b.fpr);
   };
 

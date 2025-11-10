@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import ThemeToggle from "@/components/ThemeToggle";
 import OmSymbol from "@/components/OmSymbol";
 import { Home, Plus, Trash2, Eye, Check, X } from "lucide-react";
@@ -30,6 +32,7 @@ export default function AdminDashboard() {
   const [newImageType, setNewImageType] = useState<"rorschach" | "tat">("rorschach");
   const [newDreamQuestion, setNewDreamQuestion] = useState("");
   const [newYesNoQuestion, setNewYesNoQuestion] = useState("");
+  const [newYesNoIdealAnswer, setNewYesNoIdealAnswer] = useState(true); // Default to "yes"
   const [newMemoryCardContent, setNewMemoryCardContent] = useState("");
   const [newMemoryCardCategory, setNewMemoryCardCategory] = useState<"similar" | "dissimilar">("similar");
 
@@ -156,7 +159,7 @@ export default function AdminDashboard() {
 
   // Mutation for adding yes/no questions
   const addYesNoQuestionMutation = useMutation({
-    mutationFn: async (data: { question: string; orderIndex: number }) => {
+    mutationFn: async (data: { question: string; idealAnswer: boolean; orderIndex: number }) => {
       return await apiRequest("POST", "/api/yesno-questions", data);
     },
     onSuccess: () => {
@@ -307,6 +310,7 @@ export default function AdminDashboard() {
     if (newYesNoQuestion.trim()) {
       addYesNoQuestionMutation.mutate({
         question: newYesNoQuestion,
+        idealAnswer: newYesNoIdealAnswer,
         orderIndex: yesNoQuestions.length,
       });
     }
@@ -550,7 +554,7 @@ export default function AdminDashboard() {
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="space-y-4">
-                  <div className="flex gap-4">
+                  <div className="flex gap-4 items-start">
                     <Textarea
                       placeholder="Enter a new yes/no question..."
                       value={newYesNoQuestion}
@@ -558,14 +562,30 @@ export default function AdminDashboard() {
                       className="flex-1"
                       data-testid="input-new-yesno-question"
                     />
-                    <Button
-                      onClick={handleAddYesNoQuestion}
-                      disabled={addYesNoQuestionMutation.isPending || !newYesNoQuestion.trim()}
-                      data-testid="button-add-yesno-question"
-                    >
-                      <Plus className="w-4 h-4 mr-2" />
-                      Add
-                    </Button>
+                    <div className="flex flex-col gap-3 min-w-[140px]">
+                      <div className="flex items-center gap-2 p-2 rounded-lg border bg-card">
+                        <Switch
+                          id="ideal-answer-switch"
+                          checked={newYesNoIdealAnswer}
+                          onCheckedChange={setNewYesNoIdealAnswer}
+                          data-testid="switch-ideal-answer"
+                        />
+                        <Label 
+                          htmlFor="ideal-answer-switch" 
+                          className="text-xs font-medium cursor-pointer"
+                        >
+                          Ideal: {newYesNoIdealAnswer ? "Yes" : "No"}
+                        </Label>
+                      </div>
+                      <Button
+                        onClick={handleAddYesNoQuestion}
+                        disabled={addYesNoQuestionMutation.isPending || !newYesNoQuestion.trim()}
+                        data-testid="button-add-yesno-question"
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add
+                      </Button>
+                    </div>
                   </div>
 
                   <div className="space-y-3">
@@ -583,7 +603,12 @@ export default function AdminDashboard() {
                         >
                           <div className="flex-1">
                             <p className="text-sm">{question.question}</p>
-                            <p className="text-xs text-muted-foreground mt-1">Order: {question.orderIndex}</p>
+                            <div className="flex items-center gap-4 mt-1">
+                              <p className="text-xs text-muted-foreground">Order: {question.orderIndex}</p>
+                              <Badge variant={question.idealAnswer ? "default" : "secondary"} className="text-xs">
+                                Ideal: {question.idealAnswer ? "Yes" : "No"}
+                              </Badge>
+                            </div>
                           </div>
                           <Button
                             variant="ghost"
