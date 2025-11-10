@@ -112,62 +112,36 @@ export default function YesNoTendency() {
     }
   };
 
-  // ROC curve calculation comparing user responses to ideal answers
-  const generateROCData = () => {
+  // Generate comparison data for ideal vs user responses
+  const generateComparisonData = () => {
     if (!questions || questions.length === 0) return [];
     
-    // Generate ROC curve points based on confidence thresholds
-    const data = [];
-    
-    for (let threshold = 0; threshold <= 100; threshold += 5) {
-      let truePositives = 0;
-      let falsePositives = 0;
-      let trueNegatives = 0;
-      let falseNegatives = 0;
+    return questions.map((question, index) => {
+      const response = responses[question.id];
       
-      questions.forEach((question) => {
-        const response = responses[question.id];
-        const idealIsYes = question.idealAnswer;
-        
-        // If no response, treat as "no" with 0 confidence
-        const userSaidYes = response?.answer === "yes";
-        const confidence = response?.confidence ?? 0;
-        
-        // At this threshold, we predict "yes" if user said yes AND confidence >= threshold
-        const predictYes = userSaidYes && confidence >= threshold;
-        
-        if (idealIsYes) {
-          // Ideal answer is "yes"
-          if (predictYes) {
-            truePositives++; // Correctly predicted "yes"
-          } else {
-            falseNegatives++; // Missed a "yes" (said no or low confidence)
-          }
+      // Ideal answer: 1 for Yes, 0 for No
+      const idealAnswer = question.idealAnswer ? 1 : 0;
+      
+      // User answer: confidence-weighted value
+      // If user said "yes" with 75% confidence, value is 0.75
+      // If user said "no" with 60% confidence, value is 0.40 (inverse)
+      let userAnswer = 0.5; // Default to neutral if no response
+      
+      if (response?.answer) {
+        if (response.answer === "yes") {
+          userAnswer = response.confidence / 100;
         } else {
-          // Ideal answer is "no"
-          if (predictYes) {
-            falsePositives++; // Incorrectly predicted "yes"
-          } else {
-            trueNegatives++; // Correctly predicted "no"
-          }
+          userAnswer = 1 - (response.confidence / 100);
         }
-      });
+      }
       
-      // Calculate rates
-      const totalPositives = truePositives + falseNegatives; // Total ideal "yes"
-      const totalNegatives = falsePositives + trueNegatives; // Total ideal "no"
-      
-      const tpr = totalPositives > 0 ? truePositives / totalPositives : 0;
-      const fpr = totalNegatives > 0 ? falsePositives / totalNegatives : 0;
-      
-      data.push({ 
-        fpr: Math.max(0, Math.min(1, fpr)), 
-        tpr: Math.max(0, Math.min(1, tpr)), 
-        threshold 
-      });
-    }
-    
-    return data.sort((a, b) => a.fpr - b.fpr);
+      return {
+        questionNumber: index + 1,
+        idealAnswer,
+        userAnswer,
+        questionText: question.question
+      };
+    });
   };
 
   const calculateYesTendency = () => {
@@ -254,8 +228,7 @@ export default function YesNoTendency() {
 
   if (showResults) {
     const yesTendency = calculateYesTendency();
-    const rocData = generateROCData();
-    const auc = 0.5 + (yesTendency / 200); // Simplified AUC calculation
+    const comparisonData = generateComparisonData();
 
     return (
       <div className="min-h-screen bg-background">
@@ -322,7 +295,7 @@ export default function YesNoTendency() {
               </CardContent>
             </Card>
 
-            <ROCCurveChart data={rocData} auc={auc} />
+            <ROCCurveChart data={comparisonData} />
 
             <div className="flex justify-center">
               <Button 
