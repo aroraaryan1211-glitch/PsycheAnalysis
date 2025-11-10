@@ -199,25 +199,7 @@ export class MemStorage implements IStorage {
       this.yesNoQuestions.set(id, { id, question: q, orderIndex: i });
     });
 
-    // Seed Memory Cards
-    const cardPairs = [
-      { content: "CAT", category: "similar" },
-      { content: "CAT", category: "similar" },
-      { content: "BAT", category: "similar" },
-      { content: "BAT", category: "similar" },
-      { content: "HAT", category: "similar" },
-      { content: "HAT", category: "similar" },
-      { content: "TREE", category: "dissimilar" },
-      { content: "TREE", category: "dissimilar" },
-      { content: "MOON", category: "dissimilar" },
-      { content: "MOON", category: "dissimilar" },
-      { content: "STAR", category: "dissimilar" },
-      { content: "STAR", category: "dissimilar" },
-    ];
-    cardPairs.forEach((card, i) => {
-      const id = randomUUID();
-      this.memoryCards.set(id, { id, content: card.content, category: card.category, orderIndex: i });
-    });
+    // Memory cards will be dynamically generated from word pool - no seeding needed
   }
 
   // Test Images
@@ -344,9 +326,86 @@ export class MemStorage implements IStorage {
     return Array.from(this.yesNoResponses.values());
   }
 
-  // Memory Cards
+  // Memory Cards - Use admin cards if available, otherwise generate random calming words
   async getMemoryCards(): Promise<MemoryCard[]> {
-    return Array.from(this.memoryCards.values()).sort((a, b) => a.orderIndex - b.orderIndex);
+    // Check if admin has added custom cards
+    const adminCards = Array.from(this.memoryCards.values());
+    
+    // If admin cards exist, use them
+    if (adminCards.length > 0) {
+      return adminCards.sort((a, b) => a.orderIndex - b.orderIndex);
+    }
+
+    // Otherwise, generate random calming words
+    const similarWordGroups = [
+      ["PEACE", "EASE", "LEASE"],
+      ["CALM", "BALM", "PALM"],
+      ["REST", "NEST", "BEST"],
+      ["LIGHT", "BRIGHT", "NIGHT"],
+      ["SOFT", "LOFT"],
+      ["BLOOM", "ROOM"],
+      ["GLOW", "FLOW", "SLOW"],
+      ["STILL", "WILL", "HILL"],
+      ["PURE", "CURE", "SURE"],
+      ["WARM", "CHARM"],
+      ["GRACE", "SPACE", "PLACE"],
+      ["DREAM", "GLEAM", "STREAM"],
+      ["BLUE", "TRUE", "NEW"],
+      ["SWEET", "NEAT"],
+    ];
+
+    const dissimilarWords = [
+      "OCEAN", "MEADOW", "GARDEN", "LOTUS", "BREEZE", "SUNSET",
+      "CLOUD", "RIVER", "FOREST", "DAWN", "HAVEN", "GENTLE",
+      "SERENE", "ZENITH", "WONDER", "BEAUTY", "HEAVEN",
+      "HARMONY", "BLISS", "JOY", "ROSE", "LILY", "DOVE",
+      "BUTTERFLY", "RAINBOW", "CRYSTAL", "PEARL", "VELVET", "SILK"
+    ];
+
+    // Randomly select 3 similar word pairs
+    const shuffledSimilarGroups = [...similarWordGroups].sort(() => Math.random() - 0.5);
+    const selectedSimilarPairs: string[] = [];
+    for (let i = 0; i < 3 && i < shuffledSimilarGroups.length; i++) {
+      const group = shuffledSimilarGroups[i];
+      // Pick 2 random words from the group
+      const shuffledGroup = [...group].sort(() => Math.random() - 0.5);
+      selectedSimilarPairs.push(shuffledGroup[0], shuffledGroup[1] || shuffledGroup[0]);
+    }
+
+    // Randomly select 3 dissimilar word pairs
+    const shuffledDissimilar = [...dissimilarWords].sort(() => Math.random() - 0.5);
+    const selectedDissimilarPairs = shuffledDissimilar.slice(0, 6);
+
+    // Create card pairs (each word appears twice for matching)
+    const cards: MemoryCard[] = [];
+
+    // Add similar category pairs
+    for (let i = 0; i < selectedSimilarPairs.length; i += 2) {
+      const word = selectedSimilarPairs[i];
+      cards.push(
+        { id: randomUUID(), content: word, category: "similar", orderIndex: 0 },
+        { id: randomUUID(), content: word, category: "similar", orderIndex: 0 }
+      );
+    }
+
+    // Add dissimilar category pairs
+    for (let i = 0; i < selectedDissimilarPairs.length; i += 2) {
+      const word = selectedDissimilarPairs[i];
+      cards.push(
+        { id: randomUUID(), content: word, category: "dissimilar", orderIndex: 0 },
+        { id: randomUUID(), content: word, category: "dissimilar", orderIndex: 0 }
+      );
+    }
+
+    // Shuffle the entire deck to randomize card positions
+    const shuffledCards = cards.sort(() => Math.random() - 0.5);
+    
+    // Update orderIndex after shuffling
+    shuffledCards.forEach((card, index) => {
+      card.orderIndex = index;
+    });
+
+    return shuffledCards;
   }
 
   async createMemoryCard(insertCard: InsertMemoryCard): Promise<MemoryCard> {

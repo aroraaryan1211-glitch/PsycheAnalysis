@@ -91,10 +91,15 @@ A comprehensive psychological assessment platform featuring five interactive tes
   - Similar vs. dissimilar word pairs
   - Timer and move counter
   - Automatic result submission on completion
-  - Admin-customizable card content
+  - **Randomized calming words**: Different peaceful words appear each time the test is taken
+  - **Word pools**: 14 similar word groups (rhyming/phonetically related) and 28 dissimilar calming words
+  - **Selection**: 3 random pairs from similar category + 3 random pairs from dissimilar category = 12 cards total
 - **API Endpoints**:
-  - `GET /api/memory-cards` - Fetch all memory cards
+  - `GET /api/memory-cards` - Fetch randomly selected calming memory cards (different each time)
   - `POST /api/memory-game-results` - Submit results (body: { timeSeconds, moves, similarMatches, dissimilarMatches })
+- **Calming Word Examples**:
+  - Similar: PEACE/EASE/LEASE, CALM/BALM/PALM, REST/NEST/BEST, LIGHT/BRIGHT/NIGHT, GLOW/FLOW/SLOW
+  - Dissimilar: OCEAN, MEADOW, GARDEN, LOTUS, BREEZE, SUNSET, SERENE, HARMONY, BLISS, BUTTERFLY, RAINBOW
 
 ### 6. Cognitive Dissonance Test
 - **Route**: `/dissonance`
