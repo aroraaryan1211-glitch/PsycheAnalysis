@@ -76,13 +76,30 @@ A comprehensive psychological assessment platform featuring five interactive tes
 ### 4. Yes/No Saying Tendency Test
 - **Route**: `/yesno-tendency`
 - **Features**:
-  - Yes/No questions with confidence slider (0-100%)
-  - Confidence-weighted scoring
-  - ROC Curve visualization with AUC calculation
-  - Results page showing tendency analysis
+  - 20 ethical dilemma questions with ideal answers (Yes/No)
+  - Each question has a predefined ideal answer for comparison
+  - Yes/No selection with confidence slider (0-100%)
+  - ROC Curve visualization comparing user responses vs ideal answers
+  - TPR (True Positive Rate) and FPR (False Positive Rate) calculated at each confidence threshold
+  - Results page showing tendency analysis with ROC curve
+- **ROC Curve Logic**:
+  - For each confidence threshold (0-100):
+    - TP: User said "yes" with confidence ≥ threshold AND ideal answer is "yes"
+    - FP: User said "yes" with confidence ≥ threshold BUT ideal answer is "no"
+    - FN: (User said "no" OR confidence < threshold) AND ideal answer is "yes"
+    - TN: (User said "no" OR confidence < threshold) AND ideal answer is "no"
+  - TPR = TP / (TP + FN), FPR = FP / (FP + TN)
+- **Question Examples**:
+  - "A close friend asks you to help them move apartments on a weekend you planned to rest. Yes or No?" (Ideal: Yes)
+  - "A colleague wants to cheat another colleague of money and wants your help. Will you?" (Ideal: No)
+  - 18 additional ethical scenarios testing decision-making tendencies
 - **API Endpoints**:
-  - `GET /api/yesno-questions` - Fetch all yes/no questions
+  - `GET /api/yesno-questions` - Fetch all yes/no questions with ideal answers
   - `POST /api/yesno-responses` - Submit response (body: { questionId, answer, confidence })
+- **Implementation Notes**:
+  - Questions seeded automatically on server start with ideal answers
+  - Admin can add custom questions via dashboard with ideal answer selection
+  - ROC curve measures alignment between user's confidence-weighted responses and ideal answers
 
 ### 5. Memory Game (Skagg-Robinson Hypothesis)
 - **Route**: `/memory-game`
@@ -144,8 +161,10 @@ A comprehensive psychological assessment platform featuring five interactive tes
   - `PATCH /api/dream-submissions/:id` - Update review (body: { reviewed, adminNotes })
 
 - **Yes/No Questions**:
-  - `POST /api/yesno-questions` - Add question (body: { question, orderIndex })
+  - `POST /api/yesno-questions` - Add question (body: { question, idealAnswer, orderIndex })
   - `DELETE /api/yesno-questions/:id` - Delete question
+  - Admin dashboard includes switch to set ideal answer (Yes/No) when adding questions
+  - Existing questions display their ideal answer as a badge
 
 - **Memory Cards**:
   - `POST /api/memory-cards` - Add card (body: { content, category, orderIndex })
