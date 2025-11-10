@@ -17,6 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type {
   TestImage,
+  ImageResponse,
   DreamQuestion,
   DreamSubmission,
   YesNoQuestion,
@@ -69,6 +70,11 @@ export default function AdminDashboard() {
   // Queries for Dissonance submissions
   const { data: dissonanceSubmissions = [], isLoading: loadingDissonanceSubmissions } = useQuery<DissonanceSubmission[]>({
     queryKey: ["/api/dissonance-submissions"],
+  });
+
+  // Queries for Image responses (Rorschach/TAT)
+  const { data: imageResponses = [], isLoading: loadingImageResponses } = useQuery<ImageResponse[]>({
+    queryKey: ["/api/image-responses"],
   });
 
   // Mutation for adding test images
@@ -855,6 +861,65 @@ export default function AdminDashboard() {
                         </div>
                       </div>
                     ))
+                  ) : (
+                    <div className="text-center py-12 text-muted-foreground">
+                      <p>No submissions yet</p>
+                      <p className="text-sm mt-2">User responses will appear here for review</p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Image Responses (Rorschach/TAT) */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-serif">Image Test Submissions</CardTitle>
+                <CardDescription>
+                  Review Rorschach Inkblot Test and TAT (Thematic Apperception Test) responses
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  <p className="text-sm font-medium flex items-center justify-between">
+                    <span>Submissions</span>
+                    <Badge variant="secondary">{imageResponses.length}</Badge>
+                  </p>
+                  {loadingImageResponses ? (
+                    <p className="text-sm text-muted-foreground">Loading...</p>
+                  ) : imageResponses.length > 0 ? (
+                    imageResponses.map((response) => {
+                      // Find the test image to get type info
+                      const testImage = [...rorschachImages, ...tatImages].find(img => img.id === response.imageId);
+                      const testType = testImage?.type === 'rorschach' ? 'Rorschach' : 'TAT';
+                      
+                      return (
+                        <div
+                          key={response.id}
+                          className="p-4 rounded-lg border bg-card space-y-3"
+                        >
+                          <div className="flex items-start justify-between gap-4">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-1">
+                                <Badge variant={testImage?.type === 'rorschach' ? "default" : "secondary"}>
+                                  {testType}
+                                </Badge>
+                                <p className="text-xs text-muted-foreground">
+                                  Image #{testImage?.orderIndex || 'Unknown'}
+                                </p>
+                              </div>
+                              <p className="text-xs text-muted-foreground">
+                                Submitted: {new Date(response.submittedAt).toLocaleString()}
+                              </p>
+                              <div className="mt-2">
+                                <p className="text-sm font-medium mb-1">Response:</p>
+                                <p className="text-sm bg-muted/30 p-3 rounded-md">{response.response}</p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })
                   ) : (
                     <div className="text-center py-12 text-muted-foreground">
                       <p>No submissions yet</p>
