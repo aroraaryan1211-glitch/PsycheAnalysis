@@ -11,13 +11,15 @@ import ThemeToggle from "@/components/ThemeToggle";
 import OmSymbol from "@/components/OmSymbol";
 import { Home, Loader2 } from "lucide-react";
 import { Link } from "wouter";
-import { YesNoQuestion } from "@shared/schema";
+import { YesNoQuestion, YesNoResponse } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { calculateROC, calculateAccuracy, calculateTendencyStats } from "@/lib/rocCalculations";
+import { prepareROCData, calculateYesTendency } from "@/lib/dataHelpers";
 
 interface QuestionResponse {
-  answer: "yes" | "no" | null;
-  confidence: number;
+  userResponse: 1 | 0 | null; // 1 for Yes, 0 for No
+  confidence: number; // 0-100 scale (will be normalized to 0-1 for ROC)
 }
 
 export default function YesNoTendency() {
@@ -33,7 +35,7 @@ export default function YesNoTendency() {
 
   // Mutation to submit individual responses
   const submitResponseMutation = useMutation({
-    mutationFn: async (data: { questionId: string; answer: string; confidence: number }) => {
+    mutationFn: async (data: { questionId: string; userResponse: number; confidence: number }) => {
       await apiRequest("POST", "/api/yesno-responses", data);
     },
     onError: (error: Error) => {
@@ -47,14 +49,14 @@ export default function YesNoTendency() {
 
   const currentQuestion = questions?.[currentQuestionIndex];
   const currentResponse = currentQuestion
-    ? responses[currentQuestion.id] || { answer: null, confidence: 50 }
-    : { answer: null, confidence: 50 };
+    ? responses[currentQuestion.id] || { userResponse: null, confidence: 50 }
+    : { userResponse: null, confidence: 50 };
 
-  const handleAnswerChange = (answer: "yes" | "no") => {
+  const handleAnswerChange = (userResponse: 1 | 0) => {
     if (!currentQuestion) return;
     setResponses({
       ...responses,
-      [currentQuestion.id]: { ...currentResponse, answer },
+      [currentQuestion.id]: { ...currentResponse, userResponse },
     });
   };
 
@@ -88,10 +90,10 @@ export default function YesNoTendency() {
     // Submit all responses to the backend
     const submissionPromises = questions.map((question) => {
       const response = responses[question.id];
-      if (response && response.answer) {
+      if (response && response.userResponse !== null) {
         return submitResponseMutation.mutateAsync({
           questionId: question.id,
-          answer: response.answer,
+          userResponse: response.userResponse,
           confidence: response.confidence,
         });
       }
@@ -112,46 +114,11 @@ export default function YesNoTendency() {
     }
   };
 
-  // Generate comparison data for ideal vs user responses
-  const generateComparisonData = () => {
-    if (!questions || questions.length === 0) return [];
-    
-    return questions.map((question, index) => {
-      const response = responses[question.id];
-      
-      // Ideal answer: 1 for Yes, 0 for No
-      const idealAnswer = question.idealAnswer ? 1 : 0;
-      
-      // User answer: confidence-weighted value
-      // If user said "yes" with 75% confidence, value is 0.75
-      // If user said "no" with 60% confidence, value is 0.40 (inverse)
-      let userAnswer = 0.5; // Default to neutral if no response
-      
-      if (response?.answer) {
-        if (response.answer === "yes") {
-          userAnswer = response.confidence / 100;
-        } else {
-          userAnswer = 1 - (response.confidence / 100);
-        }
-      }
-      
-      return {
-        questionNumber: index + 1,
-        idealAnswer,
-        userAnswer,
-        questionText: question.question
-      };
-    });
-  };
-
-  const calculateYesTendency = () => {
-    const yesResponses = Object.values(responses).filter(r => r.answer === "yes");
-    if (yesResponses.length === 0) return 0;
-    
-    const weightedSum = yesResponses.reduce((sum, r) => sum + r.confidence, 0);
-    const maxPossible = Object.values(responses).length * 100;
-    return (weightedSum / maxPossible) * 100;
-  };
+  // Query for submitted responses (used in results display)
+  const { data: submittedResponses } = useQuery<YesNoResponse[]>({
+    queryKey: ["/api/yesno-responses"],
+    enabled: showResults, // Only fetch when showing results
+  });
 
   // Loading state
   if (isLoading) {
@@ -226,9 +193,22 @@ export default function YesNoTendency() {
     );
   }
 
-  if (showResults) {
-    const yesTendency = calculateYesTendency();
-    const comparisonData = generateComparisonData();
+  // Results display
+  if (showResults && questions && submittedResponses) {
+    // Prepare data for ROC calculations (encodes direction + confidence)
+    const { idealAnswers, userResponses, probabilityScores } = prepareROCData(questions, submittedResponses);
+    
+    // Calculate ROC curve and AUC using probability scores
+    const { rocPoints, auc } = calculateROC(idealAnswers, probabilityScores);
+    
+    // Calculate accuracy and tendency stats
+    const accuracy = calculateAccuracy(idealAnswers, userResponses);
+    const yesTendency = calculateYesTendency(submittedResponses);
+    
+    // Calculate counts
+    const yesCount = submittedResponses.filter(r => r.userResponse === 1).length;
+    const noCount = submittedResponses.filter(r => r.userResponse === 0).length;
+    const avgConfidence = submittedResponses.reduce((sum, r) => sum + r.confidence, 0) / submittedResponses.length;
 
     return (
       <div className="min-h-screen bg-background">
@@ -241,7 +221,7 @@ export default function YesNoTendency() {
             </Link>
             <div className="flex items-center gap-3">
               <OmSymbol size="sm" className="text-secondary" />
-              <h1 className="text-xl font-serif font-semibold">Results: Yes/No Tendency</h1>
+              <h1 className="text-xl font-serif font-semibold">Results: Yes/No Tendency Analysis</h1>
             </div>
             <ThemeToggle />
           </div>
@@ -249,53 +229,81 @@ export default function YesNoTendency() {
 
         <main className="max-w-6xl mx-auto px-6 py-8">
           <div className="space-y-8">
+            {/* Summary Statistics */}
             <Card>
               <CardHeader>
-                <CardTitle className="font-serif text-2xl">Your Response Analysis</CardTitle>
+                <CardTitle className="font-serif text-2xl">Decision Pattern Summary</CardTitle>
                 <CardDescription>
-                  Weighted confidence-based yes-saying tendency score
+                  Analysis of your yes/no response tendencies and alignment with ideal framework
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
-                <div className="flex items-center justify-center">
-                  <div className="text-center">
-                    <div className="text-6xl font-bold text-primary" data-testid="text-tendency-score">
-                      {yesTendency.toFixed(1)}%
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div className="text-center p-6 rounded-lg bg-muted/30">
+                    <div className="text-5xl font-bold text-primary" data-testid="text-accuracy">
+                      {accuracy.toFixed(1)}%
                     </div>
-                    <p className="text-muted-foreground mt-2">Yes-Saying Tendency Score</p>
+                    <p className="text-sm text-muted-foreground mt-2">Accuracy</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Your decision pattern aligns {accuracy.toFixed(1)}% with the ideal moral framework
+                    </p>
+                  </div>
+                  
+                  <div className="text-center p-6 rounded-lg bg-muted/30">
+                    <div className="text-5xl font-bold text-secondary" data-testid="text-auc-score">
+                      {auc.toFixed(3)}
+                    </div>
+                    <p className="text-sm text-muted-foreground mt-2">AUC Score</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Area Under ROC Curve (1.0 = perfect classifier)
+                    </p>
                   </div>
                 </div>
 
                 <div className="grid md:grid-cols-3 gap-4 pt-4">
                   <Card>
-                    <CardContent className="pt-6">
-                      <div className="text-2xl font-semibold" data-testid="text-yes-count">
-                        {Object.values(responses).filter(r => r.answer === "yes").length}
+                    <CardContent className="pt-6 text-center">
+                      <div className="text-3xl font-semibold" data-testid="text-yes-tendency">
+                        {yesTendency.toFixed(1)}%
                       </div>
-                      <p className="text-sm text-muted-foreground">Yes Responses</p>
+                      <p className="text-sm text-muted-foreground mt-1">Yes-Saying Tendency</p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        You tend to say Yes in {yesTendency.toFixed(1)}% of scenarios
+                      </p>
                     </CardContent>
                   </Card>
                   <Card>
-                    <CardContent className="pt-6">
-                      <div className="text-2xl font-semibold" data-testid="text-no-count">
-                        {Object.values(responses).filter(r => r.answer === "no").length}
+                    <CardContent className="pt-6 text-center">
+                      <div className="text-3xl font-semibold text-green-600 dark:text-green-400" data-testid="text-yes-count">
+                        {yesCount}
                       </div>
-                      <p className="text-sm text-muted-foreground">No Responses</p>
+                      <p className="text-sm text-muted-foreground mt-1">Yes Responses</p>
                     </CardContent>
                   </Card>
                   <Card>
-                    <CardContent className="pt-6">
-                      <div className="text-2xl font-semibold" data-testid="text-avg-confidence">
-                        {(Object.values(responses).reduce((sum, r) => sum + r.confidence, 0) / Object.values(responses).length).toFixed(0)}%
+                    <CardContent className="pt-6 text-center">
+                      <div className="text-3xl font-semibold text-red-600 dark:text-red-400" data-testid="text-no-count">
+                        {noCount}
                       </div>
-                      <p className="text-sm text-muted-foreground">Avg Confidence</p>
+                      <p className="text-sm text-muted-foreground mt-1">No Responses</p>
                     </CardContent>
                   </Card>
+                </div>
+
+                <div className="text-center pt-2">
+                  <p className="text-sm text-muted-foreground">
+                    Average Confidence: <span className="font-semibold" data-testid="text-avg-confidence">{avgConfidence.toFixed(0)}%</span>
+                  </p>
                 </div>
               </CardContent>
             </Card>
 
-            <ROCCurveChart data={comparisonData} />
+            {/* ROC Curve Visualization */}
+            <Card>
+              <CardContent className="pt-6">
+                <ROCCurveChart rocPoints={rocPoints} auc={auc} />
+              </CardContent>
+            </Card>
 
             <div className="flex justify-center">
               <Button 
@@ -353,21 +361,21 @@ export default function YesNoTendency() {
             </CardHeader>
             <CardContent className="space-y-8">
               <RadioGroup
-                value={currentResponse.answer || ""}
-                onValueChange={(value) => handleAnswerChange(value as "yes" | "no")}
+                value={currentResponse.userResponse !== null ? String(currentResponse.userResponse) : ""}
+                onValueChange={(value) => handleAnswerChange(Number(value) as 1 | 0)}
                 disabled={submitResponseMutation.isPending}
               >
                 <div className="flex items-center space-x-3 p-4 rounded-lg border hover-elevate">
-                  <RadioGroupItem value="yes" id="yes" data-testid="radio-yes" />
+                  <RadioGroupItem value="1" id="yes" data-testid="radio-yes" />
                   <Label htmlFor="yes" className="flex-1 cursor-pointer text-base">Yes</Label>
                 </div>
                 <div className="flex items-center space-x-3 p-4 rounded-lg border hover-elevate">
-                  <RadioGroupItem value="no" id="no" data-testid="radio-no" />
+                  <RadioGroupItem value="0" id="no" data-testid="radio-no" />
                   <Label htmlFor="no" className="flex-1 cursor-pointer text-base">No</Label>
                 </div>
               </RadioGroup>
 
-              {currentResponse.answer && (
+              {currentResponse.userResponse !== null && (
                 <ConfidenceSlider
                   value={currentResponse.confidence}
                   onChange={handleConfidenceChange}
@@ -389,7 +397,7 @@ export default function YesNoTendency() {
 
             <Button
               onClick={handleNext}
-              disabled={!currentResponse.answer || submitResponseMutation.isPending}
+              disabled={currentResponse.userResponse === null || submitResponseMutation.isPending}
               data-testid="button-next"
             >
               {submitResponseMutation.isPending ? (
