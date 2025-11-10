@@ -87,19 +87,27 @@ A comprehensive psychological assessment platform featuring five interactive tes
 ### 5. Memory Game (Skagg-Robinson Hypothesis)
 - **Route**: `/memory-game`
 - **Features**:
+  - **Six difficulty levels** with fixed word sets (similar words rhyme to test interference):
+    - **Very Easy**: 6 cards (3 pairs) - CALM, OCEAN, ROSE
+    - **Easy**: 8 cards (4 pairs) - PEACE, EASE, MEADOW, LOTUS
+    - **Medium**: 10 cards (5 pairs) - LIGHT, BRIGHT, OCEAN, GARDEN, BREEZE
+    - **Hard**: 12 cards (6 pairs) - STILL, WILL, HILL, FOREST, HAVEN, SERENE
+    - **Professional**: 14 cards (7 pairs) - GRACE, SPACE, WARM, CHARM, ZENITH, BEAUTY, HEAVEN
+    - **Legend**: 16 cards (8 pairs) - NIGHT, LIGHT, FLOW, SLOW, DAWN, JOY, LILY, RAINBOW
+  - Level selection UI before game starts
   - Card matching game testing interference effects
-  - Similar vs. dissimilar word pairs
+  - Similar vs. dissimilar word pairs (calming, peaceful words)
   - Timer and move counter
-  - Automatic result submission on completion
-  - **Randomized calming words**: Different peaceful words appear each time the test is taken
-  - **Word pools**: 14 similar word groups (rhyming/phonetically related) and 28 dissimilar calming words
-  - **Selection**: 3 random pairs from similar category + 3 random pairs from dissimilar category = 12 cards total
+  - Automatic result submission with level tracking
+  - Cards shuffled for each game session (positions change, words stay fixed per level)
 - **API Endpoints**:
-  - `GET /api/memory-cards` - Fetch randomly selected calming memory cards (different each time)
-  - `POST /api/memory-game-results` - Submit results (body: { timeSeconds, moves, similarMatches, dissimilarMatches })
-- **Calming Word Examples**:
-  - Similar: PEACE/EASE/LEASE, CALM/BALM/PALM, REST/NEST/BEST, LIGHT/BRIGHT/NIGHT, GLOW/FLOW/SLOW
-  - Dissimilar: OCEAN, MEADOW, GARDEN, LOTUS, BREEZE, SUNSET, SERENE, HARMONY, BLISS, BUTTERFLY, RAINBOW
+  - `GET /api/memory-cards?level=<level>` - Fetch fixed memory cards for selected difficulty level
+  - `POST /api/memory-game-results` - Submit results (body: { level, timeSeconds, moves, similarMatches, dissimilarMatches })
+- **Implementation Notes**:
+  - Words remain consistent for each difficulty level (not randomized)
+  - Admin-created cards override difficulty levels
+  - Level information stored with game results for analytics
+  - Difficulty progresses by card count and word complexity
 
 ### 6. Cognitive Dissonance Test
 - **Route**: `/dissonance`

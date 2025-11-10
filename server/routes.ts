@@ -186,7 +186,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Memory Game Routes
   app.get("/api/memory-cards", async (req, res) => {
     try {
-      const cards = await storage.getMemoryCards();
+      const level = req.query.level as string | undefined;
+      const cards = await storage.getMemoryCards(level);
       res.json(cards);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch cards" });

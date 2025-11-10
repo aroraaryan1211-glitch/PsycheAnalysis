@@ -25,16 +25,28 @@ export default function MemoryGame() {
   const [timer, setTimer] = useState(0);
   const [isActive, setIsActive] = useState(false);
   const [gameStarted, setGameStarted] = useState(false);
+  const [selectedLevel, setSelectedLevel] = useState<string>("medium");
   const { toast } = useToast();
 
-  // Fetch memory cards from backend
+  // Fetch memory cards from backend with selected level
   const { data: memoryCards, isLoading, error } = useQuery<MemoryCardType[]>({
-    queryKey: ["/api/memory-cards"],
+    queryKey: ["/api/memory-cards", selectedLevel],
+    queryFn: async () => {
+      const res = await fetch(`/api/memory-cards?level=${selectedLevel}`, {
+        credentials: "include",
+      });
+      if (!res.ok) {
+        throw new Error(`Failed to fetch cards: ${res.statusText}`);
+      }
+      return res.json();
+    },
+    enabled: !!selectedLevel,
   });
 
   // Mutation to submit game results
   const submitResultsMutation = useMutation({
     mutationFn: async (results: {
+      level?: string;
       timeSeconds: number;
       moves: number;
       similarMatches: number;
@@ -155,6 +167,7 @@ export default function MemoryGame() {
       ).length / 2;
 
       submitResultsMutation.mutate({
+        level: selectedLevel,
         timeSeconds: timer,
         moves,
         similarMatches,
@@ -183,7 +196,12 @@ export default function MemoryGame() {
             </Link>
             <div className="flex items-center gap-3">
               <OmSymbol size="sm" className="text-secondary" />
-              <h1 className="text-xl font-serif font-semibold">Memory Interference Test</h1>
+              <div>
+                <h1 className="text-xl font-serif font-semibold">Memory Interference Test</h1>
+                <p className="text-xs text-muted-foreground" data-testid="text-current-level">
+                  {selectedLevel.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')} Level
+                </p>
+              </div>
             </div>
             <ThemeToggle />
           </div>
@@ -202,15 +220,79 @@ export default function MemoryGame() {
 
             <Card className="max-w-2xl mx-auto">
               <CardHeader>
-                <CardTitle className="font-serif">How to Play</CardTitle>
-                <CardDescription className="space-y-2 text-base">
-                  <p>1. Click cards to flip them and reveal their content</p>
-                  <p>2. Match pairs of identical words</p>
-                  <p>3. Notice the difference between similar-sounding words (CAT, BAT) and dissimilar words (TREE, MOON)</p>
-                  <p>4. Your performance will demonstrate memory interference patterns</p>
+                <CardTitle className="font-serif">Select Difficulty Level</CardTitle>
+                <CardDescription>
+                  Choose your preferred challenge - higher levels have more cards to match
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-6">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  <Button
+                    variant={selectedLevel === "very-easy" ? "default" : "outline"}
+                    onClick={() => setSelectedLevel("very-easy")}
+                    data-testid="button-level-very-easy"
+                    className="h-auto py-3 flex-col gap-1"
+                  >
+                    <span className="font-semibold">Very Easy</span>
+                    <span className="text-xs opacity-70">6 cards</span>
+                  </Button>
+                  <Button
+                    variant={selectedLevel === "easy" ? "default" : "outline"}
+                    onClick={() => setSelectedLevel("easy")}
+                    data-testid="button-level-easy"
+                    className="h-auto py-3 flex-col gap-1"
+                  >
+                    <span className="font-semibold">Easy</span>
+                    <span className="text-xs opacity-70">8 cards</span>
+                  </Button>
+                  <Button
+                    variant={selectedLevel === "medium" ? "default" : "outline"}
+                    onClick={() => setSelectedLevel("medium")}
+                    data-testid="button-level-medium"
+                    className="h-auto py-3 flex-col gap-1"
+                  >
+                    <span className="font-semibold">Medium</span>
+                    <span className="text-xs opacity-70">10 cards</span>
+                  </Button>
+                  <Button
+                    variant={selectedLevel === "hard" ? "default" : "outline"}
+                    onClick={() => setSelectedLevel("hard")}
+                    data-testid="button-level-hard"
+                    className="h-auto py-3 flex-col gap-1"
+                  >
+                    <span className="font-semibold">Hard</span>
+                    <span className="text-xs opacity-70">12 cards</span>
+                  </Button>
+                  <Button
+                    variant={selectedLevel === "professional" ? "default" : "outline"}
+                    onClick={() => setSelectedLevel("professional")}
+                    data-testid="button-level-professional"
+                    className="h-auto py-3 flex-col gap-1"
+                  >
+                    <span className="font-semibold">Professional</span>
+                    <span className="text-xs opacity-70">14 cards</span>
+                  </Button>
+                  <Button
+                    variant={selectedLevel === "legend" ? "default" : "outline"}
+                    onClick={() => setSelectedLevel("legend")}
+                    data-testid="button-level-legend"
+                    className="h-auto py-3 flex-col gap-1"
+                  >
+                    <span className="font-semibold">Legend</span>
+                    <span className="text-xs opacity-70">16 cards</span>
+                  </Button>
+                </div>
+
+                <div className="pt-4 border-t">
+                  <h4 className="font-medium mb-2">How to Play</h4>
+                  <ul className="text-sm text-muted-foreground space-y-1">
+                    <li>• Click cards to flip them and reveal their content</li>
+                    <li>• Match pairs of identical words</li>
+                    <li>• Notice the difference between similar-sounding words</li>
+                    <li>• Your performance demonstrates memory interference patterns</li>
+                  </ul>
+                </div>
+
                 <Button 
                   onClick={initializeGame} 
                   className="w-full" 
@@ -228,7 +310,7 @@ export default function MemoryGame() {
                   ) : !memoryCards || memoryCards.length === 0 ? (
                     "No Cards Available"
                   ) : (
-                    "Start Game"
+                    `Start Game - ${selectedLevel.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')} Level`
                   )}
                 </Button>
               </CardContent>

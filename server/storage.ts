@@ -48,7 +48,7 @@ export interface IStorage {
   getYesNoResponses(): Promise<YesNoResponse[]>;
   
   // Memory Cards
-  getMemoryCards(): Promise<MemoryCard[]>;
+  getMemoryCards(level?: string): Promise<MemoryCard[]>;
   createMemoryCard(card: InsertMemoryCard): Promise<MemoryCard>;
   deleteMemoryCard(id: string): Promise<boolean>;
   
@@ -326,76 +326,73 @@ export class MemStorage implements IStorage {
     return Array.from(this.yesNoResponses.values());
   }
 
-  // Memory Cards - Use admin cards if available, otherwise generate random calming words
-  async getMemoryCards(): Promise<MemoryCard[]> {
+  // Memory Cards - Use admin cards if available, otherwise return fixed words by difficulty level
+  async getMemoryCards(level?: string): Promise<MemoryCard[]> {
     // Check if admin has added custom cards
     const adminCards = Array.from(this.memoryCards.values());
     
-    // If admin cards exist, use them
+    // If admin cards exist, use them (ignore level parameter)
     if (adminCards.length > 0) {
       return adminCards.sort((a, b) => a.orderIndex - b.orderIndex);
     }
 
-    // Otherwise, generate random calming words
-    const similarWordGroups = [
-      ["PEACE", "EASE", "LEASE"],
-      ["CALM", "BALM", "PALM"],
-      ["REST", "NEST", "BEST"],
-      ["LIGHT", "BRIGHT", "NIGHT"],
-      ["SOFT", "LOFT"],
-      ["BLOOM", "ROOM"],
-      ["GLOW", "FLOW", "SLOW"],
-      ["STILL", "WILL", "HILL"],
-      ["PURE", "CURE", "SURE"],
-      ["WARM", "CHARM"],
-      ["GRACE", "SPACE", "PLACE"],
-      ["DREAM", "GLEAM", "STREAM"],
-      ["BLUE", "TRUE", "NEW"],
-      ["SWEET", "NEAT"],
-    ];
+    // Fixed word sets for each difficulty level
+    // Each level specifies the exact words that will become pairs (each word appears twice)
+    // Similar words are phonetically related (rhyming) to test interference effects
+    const levelConfigs: Record<string, { similar: string[], dissimilar: string[] }> = {
+      'very-easy': {
+        // 6 cards (3 pairs) - Simple rhyming words + unrelated calm words
+        similar: ['CALM'],           // 1 similar pair (could rhyme with BALM, PALM)
+        dissimilar: ['OCEAN', 'ROSE'] // 2 dissimilar pairs
+      },
+      'easy': {
+        // 8 cards (4 pairs) - Easy rhyming pairs
+        similar: ['PEACE', 'EASE'],      // 2 similar pairs (rhyme: PEACE/EASE)
+        dissimilar: ['MEADOW', 'LOTUS']  // 2 dissimilar pairs
+      },
+      'medium': {
+        // 10 cards (5 pairs) - Medium rhyming complexity
+        similar: ['LIGHT', 'BRIGHT'],            // 2 similar pairs (rhyme: LIGHT/BRIGHT)
+        dissimilar: ['OCEAN', 'GARDEN', 'BREEZE'] // 3 dissimilar pairs
+      },
+      'hard': {
+        // 12 cards (6 pairs) - Harder rhyming words
+        similar: ['STILL', 'WILL', 'HILL'],           // 3 similar pairs (all rhyme)
+        dissimilar: ['FOREST', 'HAVEN', 'SERENE']     // 3 dissimilar pairs
+      },
+      'professional': {
+        // 14 cards (7 pairs) - Professional level with two rhyming groups
+        similar: ['GRACE', 'SPACE', 'WARM', 'CHARM'],      // 4 similar pairs (GRACE/SPACE rhyme, WARM/CHARM rhyme)
+        dissimilar: ['ZENITH', 'BEAUTY', 'HEAVEN']         // 3 dissimilar pairs
+      },
+      'legend': {
+        // 16 cards (8 pairs) - Most challenging with multiple rhyme groups
+        similar: ['NIGHT', 'LIGHT', 'FLOW', 'SLOW'],       // 4 similar pairs (NIGHT/LIGHT, FLOW/SLOW)
+        dissimilar: ['DAWN', 'JOY', 'LILY', 'RAINBOW']     // 4 dissimilar pairs
+      }
+    };
 
-    const dissimilarWords = [
-      "OCEAN", "MEADOW", "GARDEN", "LOTUS", "BREEZE", "SUNSET",
-      "CLOUD", "RIVER", "FOREST", "DAWN", "HAVEN", "GENTLE",
-      "SERENE", "ZENITH", "WONDER", "BEAUTY", "HEAVEN",
-      "HARMONY", "BLISS", "JOY", "ROSE", "LILY", "DOVE",
-      "BUTTERFLY", "RAINBOW", "CRYSTAL", "PEARL", "VELVET", "SILK"
-    ];
-
-    // Randomly select 3 similar word pairs
-    const shuffledSimilarGroups = [...similarWordGroups].sort(() => Math.random() - 0.5);
-    const selectedSimilarPairs: string[] = [];
-    for (let i = 0; i < 3 && i < shuffledSimilarGroups.length; i++) {
-      const group = shuffledSimilarGroups[i];
-      // Pick 2 random words from the group
-      const shuffledGroup = [...group].sort(() => Math.random() - 0.5);
-      selectedSimilarPairs.push(shuffledGroup[0], shuffledGroup[1] || shuffledGroup[0]);
-    }
-
-    // Randomly select 3 dissimilar word pairs
-    const shuffledDissimilar = [...dissimilarWords].sort(() => Math.random() - 0.5);
-    const selectedDissimilarPairs = shuffledDissimilar.slice(0, 6);
+    // Default to medium if no level specified or invalid level
+    const selectedLevel = levelConfigs[level || 'medium'] || levelConfigs['medium'];
 
     // Create card pairs (each word appears twice for matching)
     const cards: MemoryCard[] = [];
 
     // Add similar category pairs
-    for (let i = 0; i < selectedSimilarPairs.length; i += 2) {
-      const word = selectedSimilarPairs[i];
+    selectedLevel.similar.forEach(word => {
       cards.push(
         { id: randomUUID(), content: word, category: "similar", orderIndex: 0 },
         { id: randomUUID(), content: word, category: "similar", orderIndex: 0 }
       );
-    }
+    });
 
     // Add dissimilar category pairs
-    for (let i = 0; i < selectedDissimilarPairs.length; i += 2) {
-      const word = selectedDissimilarPairs[i];
+    selectedLevel.dissimilar.forEach(word => {
       cards.push(
         { id: randomUUID(), content: word, category: "dissimilar", orderIndex: 0 },
         { id: randomUUID(), content: word, category: "dissimilar", orderIndex: 0 }
       );
-    }
+    });
 
     // Shuffle the entire deck to randomize card positions
     const shuffledCards = cards.sort(() => Math.random() - 0.5);
@@ -429,6 +426,7 @@ export class MemStorage implements IStorage {
     const id = randomUUID();
     const result: MemoryGameResult = {
       ...insertResult,
+      level: insertResult.level || 'medium', // Default to medium if not specified
       id,
       submittedAt: new Date(),
     };

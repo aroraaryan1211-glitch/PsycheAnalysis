@@ -55,6 +55,7 @@ export const memoryCards = pgTable("memory_cards", {
 
 export const memoryGameResults = pgTable("memory_game_results", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  level: text("level").notNull().default("medium"), // Difficulty level: very-easy, easy, medium, hard, professional, legend
   timeSeconds: integer("time_seconds").notNull(),
   moves: integer("moves").notNull(),
   similarMatches: integer("similar_matches").notNull(),
@@ -79,7 +80,9 @@ export const insertDreamSubmissionSchema = createInsertSchema(dreamSubmissions).
 export const insertYesNoQuestionSchema = createInsertSchema(yesNoQuestions).omit({ id: true });
 export const insertYesNoResponseSchema = createInsertSchema(yesNoResponses).omit({ id: true, submittedAt: true });
 export const insertMemoryCardSchema = createInsertSchema(memoryCards).omit({ id: true });
-export const insertMemoryGameResultSchema = createInsertSchema(memoryGameResults).omit({ id: true, submittedAt: true });
+export const insertMemoryGameResultSchema = createInsertSchema(memoryGameResults).omit({ id: true, submittedAt: true }).extend({
+  level: z.string().optional(), // Optional level field - defaults to 'medium' if not provided
+});
 export const insertDissonanceSubmissionSchema = createInsertSchema(dissonanceSubmissions).omit({ id: true, submittedAt: true, reviewed: true, adminNotes: true });
 
 // Types
