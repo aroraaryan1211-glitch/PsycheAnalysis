@@ -177,6 +177,38 @@ A comprehensive psychological assessment platform featuring five interactive tes
 - **Headings**: Hind (Devanagari-inspired aesthetic)
 - **Om Symbols**: Custom SVG components placed throughout the interface
 
+## Om Symbol Aesthetic System
+A comprehensive Om symbol decoration system has been integrated throughout the application for spiritual and cultural emphasis:
+
+### Size Variants
+- **xs** (4×4px): Tiny accents and corner badges
+- **sm** (6×6px): Section dividers and small accents
+- **md** (8×8px): Default moderate emphasis
+- **lg** (12×12px): Headers and prominent positions
+- **xl** (20×20px): Large watermarks and background elements
+
+### Opacity Tiers (Dark-Mode Compatible)
+- **0.08**: Ultra-subtle backgrounds (page watermarks)
+- **0.10**: Card watermarks
+- **0.30**: Prominent accents (completion halos)
+- **0.40**: Corner badges
+- **0.50**: Progress indicator accents
+- **0.60**: Title accents on completion screens
+- **0.80+**: Primary icons and header elements
+
+### Placement Strategy
+- **HomePage**: Background watermarks (xl, 0.08), header Om (lg), section title Oms (sm), admin link accents (xs)
+- **ModuleCards**: Corner badge (xs, 0.40) and background watermark (xl, 0.10)
+- **ProgressIndicator**: Flanking symbols (xs, 0.50) on both sides
+- **Completion Screens**: Central halo (xl, 0.30) and title accents (xs, 0.60)
+- **Question Cards**: Bottom-right watermark (lg, 0.08)
+
+### Implementation Details
+- All decorative Oms use `pointer-events-none` to prevent interaction blocking
+- Z-index layering ensures content appears above watermarks
+- Semantic color tokens (primary, secondary, muted-foreground) ensure dark-mode compatibility
+- Cards with Om watermarks use `relative overflow-hidden` for proper clipping
+
 ## Development Commands
 - `npm run dev` - Start development server (backend + frontend)
 - Application runs on port 5000
