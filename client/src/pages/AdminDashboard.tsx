@@ -881,10 +881,10 @@ export default function AdminDashboard() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  <p className="text-sm font-medium flex items-center justify-between">
+                  <div className="text-sm font-medium flex items-center justify-between">
                     <span>Submissions</span>
                     <Badge variant="secondary">{imageResponses.length}</Badge>
-                  </p>
+                  </div>
                   {loadingImageResponses ? (
                     <p className="text-sm text-muted-foreground">Loading...</p>
                   ) : imageResponses.length > 0 ? (
