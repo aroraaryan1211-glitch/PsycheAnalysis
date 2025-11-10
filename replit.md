@@ -57,17 +57,21 @@ A comprehensive psychological assessment platform featuring five interactive tes
     5. Associations and Symbolism (4 questions)
     6. Reflection and Integration (3 questions)
   - Sequential navigation through all 25 questions
-  - Each response requires 36-45 words
+  - Each response requires 36-45 words (when answered)
+  - **Skip functionality**: Users can skip any question to proceed without answering
   - Real-time word counter with validation
   - Progress indicator showing question number (X of 25)
-  - Submit for expert analysis
+  - Submit for expert analysis (allowed even with skipped questions)
 - **API Endpoints**:
   - `GET /api/dream-questions` - Fetch all 25 dream questions
   - `POST /api/dream-submissions` - Submit dream report (body: { responses })
 - **Implementation Notes**:
   - Seeded with comprehensive dream analysis questions on server start
   - Admin can add/remove questions via dashboard
-  - Validation blocks navigation if word count requirements not met
+  - "Next Question" validates word count (36-45 words required)
+  - "Skip Question" bypasses validation and advances to next question
+  - Users can navigate back to skipped questions using "Previous" button
+  - Submission accepts any combination of answered/skipped questions
 
 ### 4. Yes/No Saying Tendency Test
 - **Route**: `/yesno-tendency`

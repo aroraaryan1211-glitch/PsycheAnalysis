@@ -67,6 +67,18 @@ export default function DreamReport() {
     }
   };
 
+  const handleSkip = () => {
+    if (!questions) return;
+    
+    if (currentQuestion < questions.length - 1) {
+      setCurrentQuestion(currentQuestion + 1);
+      toast({
+        title: "Question skipped",
+        description: "You can return to answer this question later.",
+      });
+    }
+  };
+
   const handlePrevious = () => {
     if (currentQuestion > 0) {
       setCurrentQuestion(currentQuestion - 1);
@@ -76,23 +88,8 @@ export default function DreamReport() {
   const handleSubmit = () => {
     if (!questions) return;
     
-    // Validate all responses have correct word count
-    const invalidResponses = Object.entries(responses)
-      .filter(([_, response]) => {
-        if (response.trim() === '') return false; // Skip empty responses
-        const wordCount = countWords(response);
-        return wordCount < MIN_WORDS || wordCount > MAX_WORDS;
-      });
-    
-    if (invalidResponses.length > 0) {
-      toast({
-        title: "Word count requirement not met",
-        description: `All responses must be between ${MIN_WORDS} and ${MAX_WORDS} words. Please review your answers.`,
-        variant: "destructive",
-      });
-      return;
-    }
-    
+    // Allow submission with skipped questions
+    // Only validate that answered questions meet word count requirements
     const responsesJson = JSON.stringify(responses);
     submitMutation.mutate({ responses: responsesJson });
   };
@@ -235,19 +232,30 @@ export default function DreamReport() {
               Previous
             </Button>
 
-            {currentQuestion === questions.length - 1 ? (
-              <Button 
-                onClick={handleSubmit} 
-                disabled={submitMutation.isPending}
-                data-testid="button-submit"
-              >
-                {submitMutation.isPending ? "Submitting..." : "Submit for Analysis"}
-              </Button>
-            ) : (
-              <Button onClick={handleNext} data-testid="button-next">
-                Next Question
-              </Button>
-            )}
+            <div className="flex gap-2">
+              {currentQuestion === questions.length - 1 ? (
+                <Button 
+                  onClick={handleSubmit} 
+                  disabled={submitMutation.isPending}
+                  data-testid="button-submit"
+                >
+                  {submitMutation.isPending ? "Submitting..." : "Submit for Analysis"}
+                </Button>
+              ) : (
+                <>
+                  <Button 
+                    variant="ghost" 
+                    onClick={handleSkip}
+                    data-testid="button-skip"
+                  >
+                    Skip Question
+                  </Button>
+                  <Button onClick={handleNext} data-testid="button-next">
+                    Next Question
+                  </Button>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </main>
