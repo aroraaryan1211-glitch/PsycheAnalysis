@@ -27,6 +27,7 @@ export interface IStorage {
   createTestImage(image: InsertTestImage): Promise<TestImage>;
   deleteTestImage(id: string): Promise<boolean>;
   createImageResponse(response: InsertImageResponse): Promise<ImageResponse>;
+  getImageResponses(): Promise<ImageResponse[]>;
   
   // Dream Questions
   getDreamQuestions(): Promise<DreamQuestion[]>;
@@ -257,6 +258,12 @@ export class MemStorage implements IStorage {
     };
     this.imageResponses.set(id, response);
     return response;
+  }
+
+  async getImageResponses(): Promise<ImageResponse[]> {
+    return Array.from(this.imageResponses.values()).sort(
+      (a, b) => b.submittedAt.getTime() - a.submittedAt.getTime()
+    );
   }
 
   // Dream Questions
