@@ -20,6 +20,12 @@ const TAT_QUESTIONS = [
   "How will this turn out?"
 ];
 
+const WORD_LIMIT = 36;
+
+const countWords = (text: string): number => {
+  return text.trim().split(/\s+/).filter(word => word.length > 0).length;
+};
+
 export default function TATTest() {
   const [selectedImages, setSelectedImages] = useState<string[]>([]);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -101,6 +107,20 @@ export default function TATTest() {
       return;
     }
     
+    // Check word count for each response
+    const invalidWordCounts = currentResponses.map((r, i) => ({ index: i, count: countWords(r) }))
+      .filter(({ count }) => count !== WORD_LIMIT);
+    
+    if (invalidWordCounts.length > 0) {
+      const questionNumbers = invalidWordCounts.map(({ index }) => index + 1).join(', ');
+      toast({
+        title: "Word count requirement not met",
+        description: `Each answer must be exactly ${WORD_LIMIT} words. Please check question(s): ${questionNumbers}`,
+        variant: "destructive",
+      });
+      return;
+    }
+    
     if (currentImageIndex < selectedImages.length - 1) {
       setCurrentImageIndex(currentImageIndex + 1);
     }
@@ -113,6 +133,7 @@ export default function TATTest() {
   };
 
   const handleSubmit = () => {
+    // Check if all responses are complete
     const allComplete = selectedImages.every(imageId => {
       const imageResponses = responses[imageId] || [];
       return imageResponses.length === 4 && imageResponses.every(r => r.trim() !== '');
@@ -122,6 +143,22 @@ export default function TATTest() {
       toast({
         title: "Incomplete responses",
         description: "Please answer all 4 questions for the current image before submitting.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // Check word count for current image
+    const currentImageId = selectedImages[currentImageIndex];
+    const currentResponses = responses[currentImageId] || ['', '', '', ''];
+    const invalidWordCounts = currentResponses.map((r, i) => ({ index: i, count: countWords(r) }))
+      .filter(({ count }) => count !== WORD_LIMIT);
+    
+    if (invalidWordCounts.length > 0) {
+      const questionNumbers = invalidWordCounts.map(({ index }) => index + 1).join(', ');
+      toast({
+        title: "Word count requirement not met",
+        description: `Each answer must be exactly ${WORD_LIMIT} words. Please check question(s): ${questionNumbers}`,
         variant: "destructive",
       });
       return;
