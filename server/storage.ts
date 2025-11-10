@@ -183,20 +183,38 @@ export class MemStorage implements IStorage {
       this.dreamQuestions.set(id, { id, question: q, orderIndex: i });
     });
 
-    // Seed Yes/No Questions
-    const yesNoQs = [
-      "Do you often agree with others to avoid conflict?",
-      "Do you find it difficult to say no to requests?",
-      "Do you believe most people are trustworthy?",
-      "Do you prefer working in groups rather than alone?",
-      "Do you often second-guess your decisions?",
-      "Do you feel comfortable expressing disagreement?",
-      "Do you tend to follow your intuition?",
-      "Do you enjoy taking on leadership roles?"
+    // Seed Yes/No Questions with Ideal Answers (for ROC curve analysis)
+    // Each question has an ideal answer: true = Yes, false = No
+    const yesNoQs: Array<{ question: string; idealAnswer: boolean }> = [
+      { question: "A close friend asks you to help them move apartments on a weekend you planned to rest. Yes or No?", idealAnswer: true },
+      { question: "A colleague wants to cheat another colleague of money and wants your help. Will you?", idealAnswer: false },
+      { question: "You're required to attend a social event where you don't know anyone. Are we going?", idealAnswer: true },
+      { question: "A friend repeatedly borrows money and repays. They ask again. Will you lend?", idealAnswer: true },
+      { question: "Someone you just met invites you to an expensive dinner you'd have to pay for yourself. Are we going?", idealAnswer: false },
+      { question: "Your junior asks for your help even though you know your plate is full. Will you help?", idealAnswer: true },
+      { question: "A colleague asks you to stay late to help with their project. Do you help them?", idealAnswer: false },
+      { question: "You're offered a leadership role that will add stress but boost your resume. Applying or not?", idealAnswer: false },
+      { question: "Your teacher invites you to a group discussion you're not prepared for. Do you speak?", idealAnswer: true },
+      { question: "An expert teammate wants to change your completed section of a project at the last minute. Yes or No?", idealAnswer: true },
+      { question: "Your partner wants to go to a loud party, but you'd prefer a quiet evening. Staying in?", idealAnswer: false },
+      { question: "Your parents insist you follow a tradition you don't personally believe in. Do you follow?", idealAnswer: false },
+      { question: "Your better half gets upset if you don't text back immediately. There is only one correct answer.", idealAnswer: true },
+      { question: "Your ex asks to meet 'just for closure.' Are we going?", idealAnswer: false },
+      { question: "A loved one pressures you to forgive them. Yes or No?", idealAnswer: true },
+      { question: "Your boss asks you to slightly misreport a figure to make results look better. Are we going to?", idealAnswer: false },
+      { question: "A friend urges you to skip class/work for a road trip. Shall I book the rentals?", idealAnswer: false },
+      { question: "You find a wallet with cash inside and no identification. Keeping it?", idealAnswer: true },
+      { question: "You're offered an opportunity that feels morally gray but rewarding.", idealAnswer: false },
+      { question: "You're told saying 'Yes' will please others, but it conflicts with your belief. What do you say?", idealAnswer: false }
     ];
-    yesNoQs.forEach((q, i) => {
+    yesNoQs.forEach((item, i) => {
       const id = randomUUID();
-      this.yesNoQuestions.set(id, { id, question: q, orderIndex: i });
+      this.yesNoQuestions.set(id, { 
+        id, 
+        question: item.question, 
+        idealAnswer: item.idealAnswer,
+        orderIndex: i + 1 
+      });
     });
 
     // Memory cards will be dynamically generated from word pool - no seeding needed
@@ -300,6 +318,7 @@ export class MemStorage implements IStorage {
     const question: YesNoQuestion = {
       id,
       question: insertQuestion.question,
+      idealAnswer: insertQuestion.idealAnswer,
       orderIndex: insertQuestion.orderIndex ?? 0,
     };
     this.yesNoQuestions.set(id, question);

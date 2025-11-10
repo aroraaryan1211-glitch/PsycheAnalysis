@@ -35,6 +35,7 @@ export const dreamSubmissions = pgTable("dream_submissions", {
 export const yesNoQuestions = pgTable("yes_no_questions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   question: text("question").notNull(),
+  idealAnswer: boolean("ideal_answer").notNull(), // true for 'yes', false for 'no'
   orderIndex: integer("order_index").notNull().default(0),
 });
 
