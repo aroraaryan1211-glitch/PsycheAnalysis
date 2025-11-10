@@ -79,16 +79,16 @@ A comprehensive psychological assessment platform featuring five interactive tes
   - 20 ethical dilemma questions with ideal answers (Yes/No)
   - Each question has a predefined ideal answer for comparison
   - Yes/No selection with confidence slider (0-100%)
-  - ROC Curve visualization comparing user responses vs ideal answers
-  - TPR (True Positive Rate) and FPR (False Positive Rate) calculated at each confidence threshold
-  - Results page showing tendency analysis with ROC curve
-- **ROC Curve Logic**:
-  - For each confidence threshold (0-100):
-    - TP: User said "yes" with confidence ≥ threshold AND ideal answer is "yes"
-    - FP: User said "yes" with confidence ≥ threshold BUT ideal answer is "no"
-    - FN: (User said "no" OR confidence < threshold) AND ideal answer is "yes"
-    - TN: (User said "no" OR confidence < threshold) AND ideal answer is "no"
-  - TPR = TP / (TP + FN), FPR = FP / (FP + TN)
+  - Response comparison chart showing ideal baseline vs user responses
+  - Results page showing tendency analysis with visual comparison
+- **Comparison Chart Visualization**:
+  - **X-axis**: Question numbers (1-20)
+  - **Y-axis**: Response values (0-1 scale)
+  - **Ideal Answer Line** (baseline): Shows 1 for "Yes" ideal answers, 0 for "No" ideal answers
+  - **User Response Line**: Shows confidence-weighted responses
+    - If user said "Yes" with 75% confidence → 0.75
+    - If user said "No" with 60% confidence → 0.40 (1 - 0.60)
+  - Visual alignment between lines shows how well user responses match ideal answers
 - **Question Examples**:
   - "A close friend asks you to help them move apartments on a weekend you planned to rest. Yes or No?" (Ideal: Yes)
   - "A colleague wants to cheat another colleague of money and wants your help. Will you?" (Ideal: No)
@@ -99,7 +99,8 @@ A comprehensive psychological assessment platform featuring five interactive tes
 - **Implementation Notes**:
   - Questions seeded automatically on server start with ideal answers
   - Admin can add custom questions via dashboard with ideal answer selection
-  - ROC curve measures alignment between user's confidence-weighted responses and ideal answers
+  - Comparison chart visualizes alignment between user's confidence-weighted responses and ideal answers
+  - Chart uses confidence-weighted scoring: high confidence "yes" approaches 1, high confidence "no" approaches 0
 
 ### 5. Memory Enhancement Test
 - **Route**: `/memory-game`
