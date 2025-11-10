@@ -48,14 +48,26 @@ A comprehensive psychological assessment platform featuring five interactive tes
 ### 3. Dream Report
 - **Route**: `/dream-report`
 - **Features**:
-  - Multi-question dream analysis questionnaire
-  - Admin-customizable questions
-  - Sequential navigation through questions
-  - Text area responses for detailed dream descriptions
+  - Comprehensive 25-question dream analysis questionnaire
+  - Questions organized into 6 psychological sections:
+    1. Basic Recall and Setting (5 questions)
+    2. Characters and Roles (5 questions)
+    3. Sequence of Events (4 questions)
+    4. Emotional Experience (4 questions)
+    5. Associations and Symbolism (4 questions)
+    6. Reflection and Integration (3 questions)
+  - Sequential navigation through all 25 questions
+  - Each response requires 36-45 words
+  - Real-time word counter with validation
+  - Progress indicator showing question number (X of 25)
   - Submit for expert analysis
 - **API Endpoints**:
-  - `GET /api/dream-questions` - Fetch all dream questions
+  - `GET /api/dream-questions` - Fetch all 25 dream questions
   - `POST /api/dream-submissions` - Submit dream report (body: { responses })
+- **Implementation Notes**:
+  - Seeded with comprehensive dream analysis questions on server start
+  - Admin can add/remove questions via dashboard
+  - Validation blocks navigation if word count requirements not met
 
 ### 4. Yes/No Saying Tendency Test
 - **Route**: `/yesno-tendency`
@@ -186,9 +198,20 @@ A comprehensive psychological assessment platform featuring five interactive tes
 - Memory game creates card pairs from admin-defined content
 
 ## Recent Updates
+- **Word Count Validation (36-45 words)**: Implemented across all text input modules
+  - TAT Test: All 4 questions per image require 36-45 word responses
+  - Rorschach Test: Each inkblot response requires 36-45 words
+  - Dream Report: All 25 questions require 36-45 word responses
+  - Cognitive Dissonance Test: Both cognition inputs require 36-45 words
+  - Real-time word counters with color-coded feedback (green=valid, red=invalid, gray=empty)
+  - Validation blocks navigation and submission if requirements not met
+  - Centralized validation logic in `client/src/lib/wordCount.ts`
+- **Dream Analysis Questionnaire**: Replaced with comprehensive 25-question analysis
+  - Organized into 6 psychological sections covering recall, characters, events, emotions, symbolism, and reflection
+  - Seeded automatically on server start
+  - Professional psychological assessment framework
 - Separated Rorschach and TAT into distinct test modules with dedicated routes (/rorschach and /tat)
 - Implemented TAT-specific flow: 3-image selection from 9 options, 4 questions per selected image
-- Added comprehensive validation to TAT test (blocks navigation and submission without complete answers)
 - Connected all frontend test pages to backend APIs
 - Implemented full admin dashboard with content management
 - Fixed test-images queryKey format for proper API routing

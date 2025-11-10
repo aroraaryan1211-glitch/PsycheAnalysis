@@ -139,13 +139,44 @@ export class MemStorage implements IStorage {
       });
     });
 
-    // Seed Dream Questions
+    // Seed Dream Questions - Comprehensive Dream Analysis (25 questions across 6 sections)
     const dreamQs = [
-      "Describe your most recent dream in detail.",
-      "What emotions did you experience during the dream?",
-      "Were there any recurring symbols or themes?",
-      "How did the dream make you feel upon waking?",
-      "Do you see any connection between this dream and your waking life?"
+      // Section 1: Basic Recall and Setting
+      "What is the most vivid part of the dream you remember?",
+      "Where does the dream take place? (Describe the setting or environment.)",
+      "What time of day was it in the dream?",
+      "Were there any particular colors, sounds, or smells that stood out?",
+      "Was the dream in first person (you experiencing it) or third person (you observing yourself)?",
+      
+      // Section 2: Characters and Roles
+      "Who appeared in the dream? (People, animals, or unknown figures.)",
+      "What were their relationships to you — known, unknown, symbolic, or fictional?",
+      "Who seemed most important in the dream and why?",
+      "How did you feel toward each character?",
+      "Did any character seem to represent a part of yourself?",
+      
+      // Section 3: Sequence of Events
+      "Describe the events in order — what happened first, next, and last?",
+      "Was there a conflict, challenge, or task in the dream?",
+      "Did something unexpected happen?",
+      "How did the dream end — was it resolved, interrupted, or ongoing when you woke up?",
+      
+      // Section 4: Emotional Experience
+      "What emotions did you feel during the dream?",
+      "Did these emotions change at any point?",
+      "How did you feel immediately after waking up?",
+      "Did any part of the dream feel familiar, comforting, or disturbing?",
+      
+      // Section 5: Associations and Symbolism
+      "Does any element of the dream remind you of something from your real life?",
+      "Is there a current worry, event, or thought that connects to the dream?",
+      "Do you think the dream reflects any wish, fear, or conflict of yours?",
+      "Are there recurring elements (e.g., falling, being chased, losing teeth, exams)?",
+      
+      // Section 6: Reflection and Integration
+      "What do you think the dream is trying to tell you?",
+      "If the dream continued, what do you imagine would happen next?",
+      "What message or feeling stays with you most strongly from the dream?"
     ];
     dreamQs.forEach((q, i) => {
       const id = randomUUID();
