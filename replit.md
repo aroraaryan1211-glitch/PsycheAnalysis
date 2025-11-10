@@ -101,7 +101,7 @@ A comprehensive psychological assessment platform featuring five interactive tes
   - Admin can add custom questions via dashboard with ideal answer selection
   - ROC curve measures alignment between user's confidence-weighted responses and ideal answers
 
-### 5. Memory Game (Skagg-Robinson Hypothesis)
+### 5. Memory Enhancement Test
 - **Route**: `/memory-game`
 - **Features**:
   - **Six difficulty levels** with fixed word sets (similar words rhyme to test interference):

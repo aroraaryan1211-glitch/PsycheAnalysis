@@ -70,7 +70,7 @@
 - ROC Curve: Canvas-based chart (Chart.js) in dedicated card, min-h-96
 - Results panel: grid layout showing metrics with icon + number + label
 
-**Memory Game (Skagg-Robinson)**:
+**Memory Enhancement Test**:
 - Card grid layout: grid-cols-4 md:grid-cols-6 lg:grid-cols-8
 - Card flip animations (transform rotate-y)
 - Timer display: large, prominent at top

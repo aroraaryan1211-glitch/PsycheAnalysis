@@ -197,7 +197,7 @@ export default function MemoryGame() {
             <div className="flex items-center gap-3">
               <OmSymbol size="sm" className="text-secondary" />
               <div>
-                <h1 className="text-xl font-serif font-semibold">Memory Interference Test</h1>
+                <h1 className="text-xl font-serif font-semibold">Memory Enhancement Test</h1>
                 <p className="text-xs text-muted-foreground" data-testid="text-current-level">
                   {selectedLevel.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')} Level
                 </p>
@@ -210,11 +210,11 @@ export default function MemoryGame() {
         <main className="max-w-4xl mx-auto px-6 py-12">
           <div className="space-y-8">
             <div className="text-center space-y-4">
-              <h2 className="text-4xl font-serif font-light">Skagg-Robinson Hypothesis Test</h2>
+              <h2 className="text-4xl font-serif font-light">Memory Enhancement Test</h2>
               <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
                 This memory game tests the interference effects of similar vs. dissimilar items. 
-                The Skagg-Robinson hypothesis suggests that similar items create more interference 
-                in memory recall than dissimilar items.
+                Research suggests that similar items create more interference 
+                in memory recall than dissimilar items, helping you enhance your memory skills.
               </p>
             </div>
 
@@ -332,7 +332,7 @@ export default function MemoryGame() {
           </Link>
           <div className="flex items-center gap-3">
             <OmSymbol size="sm" className="text-secondary" />
-            <h1 className="text-xl font-serif font-semibold">Memory Interference Test</h1>
+            <h1 className="text-xl font-serif font-semibold">Memory Enhancement Test</h1>
           </div>
           <ThemeToggle />
         </div>
@@ -384,7 +384,7 @@ export default function MemoryGame() {
             <Card>
               <CardHeader>
                 <CardTitle className="font-serif">Game Complete!</CardTitle>
-                <CardDescription>Performance Analysis - Skagg-Robinson Hypothesis</CardDescription>
+                <CardDescription>Performance Analysis - Memory Enhancement</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid md:grid-cols-2 gap-4">

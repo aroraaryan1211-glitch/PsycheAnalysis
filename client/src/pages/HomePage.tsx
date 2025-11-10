@@ -30,8 +30,8 @@ export default function HomePage() {
       href: "/yes-no-tendency",
     },
     {
-      title: "Memory Interference Test",
-      description: "Test memory performance based on the Skagg-Robinson hypothesis with similar and dissimilar items.",
+      title: "Memory Enhancement Test",
+      description: "Test memory performance with similar and dissimilar items to enhance recall abilities.",
       icon: Gamepad2,
       href: "/memory-game",
     },
