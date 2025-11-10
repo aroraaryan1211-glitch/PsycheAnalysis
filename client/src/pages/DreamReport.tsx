@@ -129,17 +129,26 @@ export default function DreamReport() {
         </header>
 
         <main className="max-w-4xl mx-auto px-6 py-12">
-          <Card className="max-w-2xl mx-auto">
-            <CardHeader className="text-center">
+          <Card className="max-w-2xl mx-auto relative overflow-hidden">
+            {/* Om halo background */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
+              <OmSymbol size="xl" className="text-secondary opacity-30" />
+            </div>
+            
+            <CardHeader className="text-center relative z-10">
               <div className="flex justify-center mb-4">
                 <CheckCircle className="w-16 h-16 text-primary" />
               </div>
-              <CardTitle className="font-serif text-2xl">Dream Report Submitted</CardTitle>
+              <div className="flex items-center justify-center gap-2 mb-2">
+                <OmSymbol size="xs" className="text-secondary opacity-60" />
+                <CardTitle className="font-serif text-2xl">Dream Report Submitted</CardTitle>
+                <OmSymbol size="xs" className="text-secondary opacity-60" />
+              </div>
               <CardDescription className="text-base">
                 Your dream analysis has been submitted for expert review
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 relative z-10">
               <p className="text-sm text-muted-foreground text-center">
                 An expert will analyze your dream responses and provide personalized insights.
               </p>
@@ -183,14 +192,19 @@ export default function DreamReport() {
 
           <ProgressIndicator current={currentQuestion + 1} total={questions.length} />
 
-          <Card>
-            <CardHeader>
+          <Card className="relative overflow-hidden">
+            {/* Subtle watermark Om */}
+            <div className="absolute bottom-2 right-2 pointer-events-none">
+              <OmSymbol size="lg" className="text-secondary opacity-[0.08]" />
+            </div>
+            
+            <CardHeader className="relative z-10">
               <CardTitle className="font-serif">Question {currentQuestion + 1}</CardTitle>
               <CardDescription className="text-base leading-relaxed">
                 {currentQ.question}
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 relative z-10">
               <div className="space-y-2">
                 <div className="flex items-center justify-end">
                   {(() => {

@@ -2,14 +2,16 @@ import { cn } from "@/lib/utils";
 
 interface OmSymbolProps {
   className?: string;
-  size?: "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg" | "xl";
 }
 
 export default function OmSymbol({ className, size = "md" }: OmSymbolProps) {
   const sizeClasses = {
+    xs: "w-4 h-4",
     sm: "w-6 h-6",
     md: "w-8 h-8",
     lg: "w-12 h-12",
+    xl: "w-20 h-20",
   };
 
   return (

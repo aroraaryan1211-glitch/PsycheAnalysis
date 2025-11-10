@@ -44,7 +44,15 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background relative">
+      {/* Large background watermark Om */}
+      <div className="absolute top-20 left-10 pointer-events-none opacity-[0.08] -z-10">
+        <OmSymbol size="xl" className="text-muted-foreground" />
+      </div>
+      <div className="absolute bottom-40 right-10 pointer-events-none opacity-[0.08] -z-10">
+        <OmSymbol size="xl" className="text-muted-foreground" />
+      </div>
+      
       <header className="border-b bg-card/50 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -78,7 +86,8 @@ export default function HomePage() {
             ))}
           </div>
 
-          <div className="mt-12 text-center">
+          <div className="mt-12 text-center flex items-center justify-center gap-2">
+            <OmSymbol size="xs" className="text-secondary opacity-30" />
             <a 
               href="/admin" 
               className="text-sm text-muted-foreground hover:text-foreground transition-colors"
@@ -86,6 +95,7 @@ export default function HomePage() {
             >
               Administrator Access
             </a>
+            <OmSymbol size="xs" className="text-secondary opacity-30" />
           </div>
         </div>
       </main>
