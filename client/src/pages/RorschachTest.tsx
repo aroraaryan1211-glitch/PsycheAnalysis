@@ -11,6 +11,7 @@ import { Link } from "wouter";
 import OmSymbol from "@/components/OmSymbol";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { MIN_WORDS, MAX_WORDS, countWords } from "@/lib/wordCount";
 import type { TestImage } from "@shared/schema";
 
 export default function RorschachTest() {
@@ -50,6 +51,21 @@ export default function RorschachTest() {
   const currentData = testImages || [];
 
   const handleNext = () => {
+    const currentImage = currentData[currentIndex];
+    const currentResponse = responses[currentImage.id] || '';
+    
+    if (currentResponse.trim() !== '') {
+      const wordCount = countWords(currentResponse);
+      if (wordCount < MIN_WORDS || wordCount > MAX_WORDS) {
+        toast({
+          title: "Word count requirement not met",
+          description: `Your response must be between ${MIN_WORDS} and ${MAX_WORDS} words. Current: ${wordCount} words.`,
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+    
     if (currentIndex < currentData.length - 1) {
       setCurrentIndex(currentIndex + 1);
     }
@@ -70,6 +86,23 @@ export default function RorschachTest() {
       });
       return;
     }
+    
+    // Validate all responses have correct word count
+    const invalidResponses = Object.entries(responses)
+      .filter(([_, response]) => {
+        const wordCount = countWords(response);
+        return wordCount < MIN_WORDS || wordCount > MAX_WORDS;
+      });
+    
+    if (invalidResponses.length > 0) {
+      toast({
+        title: "Word count requirement not met",
+        description: `All responses must be between ${MIN_WORDS} and ${MAX_WORDS} words. Please review your answers.`,
+        variant: "destructive",
+      });
+      return;
+    }
+    
     submitMutation.mutate(responses);
   };
 
@@ -231,7 +264,26 @@ export default function RorschachTest() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium">What do you see in this image?</label>
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-medium">What do you see in this image?</label>
+                  {(() => {
+                    const wordCount = countWords(responses[currentImage.id] || '');
+                    const isValid = wordCount >= MIN_WORDS && wordCount <= MAX_WORDS;
+                    const isEmpty = wordCount === 0;
+                    
+                    return (
+                      <span 
+                        className={`text-xs ${
+                          isEmpty ? 'text-muted-foreground' : 
+                          isValid ? 'text-secondary' : 'text-destructive'
+                        }`}
+                        data-testid="word-count"
+                      >
+                        {wordCount} / {MIN_WORDS}-{MAX_WORDS} words
+                      </span>
+                    );
+                  })()}
+                </div>
                 <Textarea
                   placeholder="Describe what you perceive..."
                   value={responses[currentImage.id] || ""}

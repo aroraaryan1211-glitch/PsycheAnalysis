@@ -9,6 +9,7 @@ import OmSymbol from "@/components/OmSymbol";
 import { Home, CheckCircle } from "lucide-react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
+import { MIN_WORDS, MAX_WORDS, countWords } from "@/lib/wordCount";
 
 export default function DissonanceTest() {
   const [cognition1, setCognition1] = useState("");
@@ -46,6 +47,28 @@ export default function DissonanceTest() {
       });
       return;
     }
+    
+    const wordCount1 = countWords(cognition1);
+    const wordCount2 = countWords(cognition2);
+    
+    if (wordCount1 < MIN_WORDS || wordCount1 > MAX_WORDS) {
+      toast({
+        title: "Word count requirement not met",
+        description: `Cognition 1 must be between ${MIN_WORDS} and ${MAX_WORDS} words. Current: ${wordCount1} words.`,
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (wordCount2 < MIN_WORDS || wordCount2 > MAX_WORDS) {
+      toast({
+        title: "Word count requirement not met",
+        description: `Cognition 2 must be between ${MIN_WORDS} and ${MAX_WORDS} words. Current: ${wordCount2} words.`,
+        variant: "destructive",
+      });
+      return;
+    }
+    
     submitMutation.mutate({ cognition1, cognition2 });
   };
 
@@ -145,10 +168,31 @@ export default function DissonanceTest() {
           <div className="grid md:grid-cols-2 gap-8">
             <Card>
               <CardHeader>
-                <CardTitle className="font-serif">Cognition 1</CardTitle>
-                <CardDescription>
-                  Describe a belief, value, or attitude you hold
-                </CardDescription>
+                <div className="flex items-start justify-between">
+                  <div className="space-y-1.5">
+                    <CardTitle className="font-serif">Cognition 1</CardTitle>
+                    <CardDescription>
+                      Describe a belief, value, or attitude you hold
+                    </CardDescription>
+                  </div>
+                  {(() => {
+                    const wordCount = countWords(cognition1);
+                    const isValid = wordCount >= MIN_WORDS && wordCount <= MAX_WORDS;
+                    const isEmpty = wordCount === 0;
+                    
+                    return (
+                      <span 
+                        className={`text-xs ${
+                          isEmpty ? 'text-muted-foreground' : 
+                          isValid ? 'text-secondary' : 'text-destructive'
+                        }`}
+                        data-testid="word-count-cognition1"
+                      >
+                        {wordCount} / {MIN_WORDS}-{MAX_WORDS}
+                      </span>
+                    );
+                  })()}
+                </div>
               </CardHeader>
               <CardContent>
                 <Textarea
@@ -163,10 +207,31 @@ export default function DissonanceTest() {
 
             <Card>
               <CardHeader>
-                <CardTitle className="font-serif">Cognition 2</CardTitle>
-                <CardDescription>
-                  Describe another belief, value, or attitude (potentially conflicting)
-                </CardDescription>
+                <div className="flex items-start justify-between">
+                  <div className="space-y-1.5">
+                    <CardTitle className="font-serif">Cognition 2</CardTitle>
+                    <CardDescription>
+                      Describe another belief, value, or attitude (potentially conflicting)
+                    </CardDescription>
+                  </div>
+                  {(() => {
+                    const wordCount = countWords(cognition2);
+                    const isValid = wordCount >= MIN_WORDS && wordCount <= MAX_WORDS;
+                    const isEmpty = wordCount === 0;
+                    
+                    return (
+                      <span 
+                        className={`text-xs ${
+                          isEmpty ? 'text-muted-foreground' : 
+                          isValid ? 'text-secondary' : 'text-destructive'
+                        }`}
+                        data-testid="word-count-cognition2"
+                      >
+                        {wordCount} / {MIN_WORDS}-{MAX_WORDS}
+                      </span>
+                    );
+                  })()}
+                </div>
               </CardHeader>
               <CardContent>
                 <Textarea

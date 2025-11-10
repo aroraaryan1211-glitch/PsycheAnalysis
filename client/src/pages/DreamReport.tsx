@@ -10,6 +10,7 @@ import OmSymbol from "@/components/OmSymbol";
 import { Home, CheckCircle } from "lucide-react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
+import { MIN_WORDS, MAX_WORDS, countWords } from "@/lib/wordCount";
 import type { DreamQuestion } from "@shared/schema";
 
 export default function DreamReport() {
@@ -44,7 +45,24 @@ export default function DreamReport() {
   });
 
   const handleNext = () => {
-    if (questions && currentQuestion < questions.length - 1) {
+    if (!questions) return;
+    
+    const currentQuestionId = questions[currentQuestion].id;
+    const currentResponse = responses[currentQuestionId] || '';
+    
+    if (currentResponse.trim() !== '') {
+      const wordCount = countWords(currentResponse);
+      if (wordCount < MIN_WORDS || wordCount > MAX_WORDS) {
+        toast({
+          title: "Word count requirement not met",
+          description: `Your response must be between ${MIN_WORDS} and ${MAX_WORDS} words. Current: ${wordCount} words.`,
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+    
+    if (currentQuestion < questions.length - 1) {
       setCurrentQuestion(currentQuestion + 1);
     }
   };
@@ -57,6 +75,23 @@ export default function DreamReport() {
 
   const handleSubmit = () => {
     if (!questions) return;
+    
+    // Validate all responses have correct word count
+    const invalidResponses = Object.entries(responses)
+      .filter(([_, response]) => {
+        if (response.trim() === '') return false; // Skip empty responses
+        const wordCount = countWords(response);
+        return wordCount < MIN_WORDS || wordCount > MAX_WORDS;
+      });
+    
+    if (invalidResponses.length > 0) {
+      toast({
+        title: "Word count requirement not met",
+        description: `All responses must be between ${MIN_WORDS} and ${MAX_WORDS} words. Please review your answers.`,
+        variant: "destructive",
+      });
+      return;
+    }
     
     const responsesJson = JSON.stringify(responses);
     submitMutation.mutate({ responses: responsesJson });
@@ -159,13 +194,34 @@ export default function DreamReport() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <Textarea
-                placeholder="Share your thoughts..."
-                value={responses[currentQ.id] || ""}
-                onChange={(e) => setResponses({ ...responses, [currentQ.id]: e.target.value })}
-                className="min-h-40 resize-y"
-                data-testid={`input-question-${currentQuestion}`}
-              />
+              <div className="space-y-2">
+                <div className="flex items-center justify-end">
+                  {(() => {
+                    const wordCount = countWords(responses[currentQ.id] || '');
+                    const isValid = wordCount >= MIN_WORDS && wordCount <= MAX_WORDS;
+                    const isEmpty = wordCount === 0;
+                    
+                    return (
+                      <span 
+                        className={`text-xs ${
+                          isEmpty ? 'text-muted-foreground' : 
+                          isValid ? 'text-secondary' : 'text-destructive'
+                        }`}
+                        data-testid="word-count"
+                      >
+                        {wordCount} / {MIN_WORDS}-{MAX_WORDS} words
+                      </span>
+                    );
+                  })()}
+                </div>
+                <Textarea
+                  placeholder="Share your thoughts..."
+                  value={responses[currentQ.id] || ""}
+                  onChange={(e) => setResponses({ ...responses, [currentQ.id]: e.target.value })}
+                  className="min-h-40 resize-y"
+                  data-testid={`input-question-${currentQuestion}`}
+                />
+              </div>
             </CardContent>
           </Card>
 

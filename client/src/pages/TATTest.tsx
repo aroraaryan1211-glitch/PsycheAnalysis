@@ -11,6 +11,7 @@ import { Home, CheckCircle } from "lucide-react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { MIN_WORDS, MAX_WORDS, countWords } from "@/lib/wordCount";
 import type { TestImage } from "@shared/schema";
 
 const TAT_QUESTIONS = [
@@ -19,12 +20,6 @@ const TAT_QUESTIONS = [
   "What are the characters thinking and feeling?",
   "How will this turn out?"
 ];
-
-const WORD_LIMIT = 36;
-
-const countWords = (text: string): number => {
-  return text.trim().split(/\s+/).filter(word => word.length > 0).length;
-};
 
 export default function TATTest() {
   const [selectedImages, setSelectedImages] = useState<string[]>([]);
@@ -109,13 +104,13 @@ export default function TATTest() {
     
     // Check word count for each response
     const invalidWordCounts = currentResponses.map((r, i) => ({ index: i, count: countWords(r) }))
-      .filter(({ count }) => count !== WORD_LIMIT);
+      .filter(({ count }) => count < MIN_WORDS || count > MAX_WORDS);
     
     if (invalidWordCounts.length > 0) {
       const questionNumbers = invalidWordCounts.map(({ index }) => index + 1).join(', ');
       toast({
         title: "Word count requirement not met",
-        description: `Each answer must be exactly ${WORD_LIMIT} words. Please check question(s): ${questionNumbers}`,
+        description: `Each answer must be between ${MIN_WORDS} and ${MAX_WORDS} words. Please check question(s): ${questionNumbers}`,
         variant: "destructive",
       });
       return;
@@ -152,13 +147,13 @@ export default function TATTest() {
     const currentImageId = selectedImages[currentImageIndex];
     const currentResponses = responses[currentImageId] || ['', '', '', ''];
     const invalidWordCounts = currentResponses.map((r, i) => ({ index: i, count: countWords(r) }))
-      .filter(({ count }) => count !== WORD_LIMIT);
+      .filter(({ count }) => count < MIN_WORDS || count > MAX_WORDS);
     
     if (invalidWordCounts.length > 0) {
       const questionNumbers = invalidWordCounts.map(({ index }) => index + 1).join(', ');
       toast({
         title: "Word count requirement not met",
-        description: `Each answer must be exactly ${WORD_LIMIT} words. Please check question(s): ${questionNumbers}`,
+        description: `Each answer must be between ${MIN_WORDS} and ${MAX_WORDS} words. Please check question(s): ${questionNumbers}`,
         variant: "destructive",
       });
       return;
@@ -365,20 +360,37 @@ export default function TATTest() {
               </div>
 
               <div className="space-y-6">
-                {TAT_QUESTIONS.map((question, qIndex) => (
-                  <div key={qIndex} className="space-y-2">
-                    <label className="text-sm font-medium">
-                      {qIndex + 1}. {question}
-                    </label>
-                    <Textarea
-                      placeholder="Share your thoughts..."
-                      value={currentResponses[qIndex]}
-                      onChange={(e) => handleResponseChange(qIndex, e.target.value)}
-                      className="min-h-24"
-                      data-testid={`input-question-${qIndex}`}
-                    />
-                  </div>
-                ))}
+                {TAT_QUESTIONS.map((question, qIndex) => {
+                  const wordCount = countWords(currentResponses[qIndex] || '');
+                  const isValid = wordCount >= MIN_WORDS && wordCount <= MAX_WORDS;
+                  const isEmpty = wordCount === 0;
+                  
+                  return (
+                    <div key={qIndex} className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <label className="text-sm font-medium">
+                          {qIndex + 1}. {question}
+                        </label>
+                        <span 
+                          className={`text-xs ${
+                            isEmpty ? 'text-muted-foreground' : 
+                            isValid ? 'text-secondary' : 'text-destructive'
+                          }`}
+                          data-testid={`word-count-${qIndex}`}
+                        >
+                          {wordCount} / {MIN_WORDS}-{MAX_WORDS} words
+                        </span>
+                      </div>
+                      <Textarea
+                        placeholder="Share your thoughts..."
+                        value={currentResponses[qIndex]}
+                        onChange={(e) => handleResponseChange(qIndex, e.target.value)}
+                        className="min-h-24"
+                        data-testid={`input-question-${qIndex}`}
+                      />
+                    </div>
+                  );
+                })}
               </div>
             </CardContent>
           </Card>
