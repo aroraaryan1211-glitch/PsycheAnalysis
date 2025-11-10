@@ -9,7 +9,10 @@ import OmSymbol from "@/components/OmSymbol";
 import { Home, CheckCircle } from "lucide-react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
-import { MIN_WORDS, MAX_WORDS, countWords } from "@/lib/wordCount";
+import { countWords } from "@/lib/wordCount";
+
+const MIN_WORDS = 15;
+const MAX_WORDS = 40;
 
 export default function DissonanceTest() {
   const [cognition1, setCognition1] = useState("");
