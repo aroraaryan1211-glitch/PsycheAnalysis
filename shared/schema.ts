@@ -42,8 +42,8 @@ export const yesNoQuestions = pgTable("yes_no_questions", {
 export const yesNoResponses = pgTable("yes_no_responses", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   questionId: varchar("question_id").notNull().references(() => yesNoQuestions.id),
-  answer: text("answer").notNull(), // 'yes' or 'no'
-  confidence: integer("confidence").notNull(), // 0-100
+  userResponse: integer("user_response").notNull(), // 1 for Yes, 0 for No
+  confidence: integer("confidence").notNull(), // 0-100 (will be converted to 0-1 for calculations)
   submittedAt: timestamp("submitted_at").notNull().defaultNow(),
 });
 
